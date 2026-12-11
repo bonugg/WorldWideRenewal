@@ -32,6 +32,7 @@ npm run dev
 - [컴포넌트 배치와 공통화 기준](docs/convention/components.md)
 - [Astryx 컴포넌트와 공통 테마](docs/convention/design-system.md)
 - [TypeScript, FxTS와 조건문 규칙](docs/convention/code-style.md)
+- [Git 커밋 전 절차와 메시지 작성 규칙](docs/convention/git-commit.md)
 
 ## 현재 코드 구조
 

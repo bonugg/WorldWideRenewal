@@ -7,6 +7,8 @@
 - [Astryx 컴포넌트와 공통 테마](docs/convention/design-system.md)
 - [TypeScript, FxTS와 조건문 규칙](docs/convention/code-style.md)
 
+매 커밋 전에 [Git 커밋 규칙](docs/convention/git-commit.md)을 읽고 현재 브랜치에서 `git pull origin <현재 브랜치명>`을 실행한 뒤, 문서의 형식에 맞춰 커밋한다.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
