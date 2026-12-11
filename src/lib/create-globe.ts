@@ -1,140 +1,180 @@
 import {
-  AmbientLight, DirectionalLight, MathUtils, Mesh, MeshBasicMaterial, MeshPhongMaterial,
-  PerspectiveCamera, RingGeometry, Scene, SphereGeometry, Spherical, SRGBColorSpace,
-  TextureLoader, Vector3, WebGLRenderer,
+  LoadingManager, MathUtils, PerspectiveCamera, Spherical, TextureLoader, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Country } from "./countries";
+import { createSpaceScene, earthCenter, marsCenter, sunCenter } from "./space-scene";
 
+export type SceneView = "home" | "login" | "signup";
 type GlobeStatus = "ready" | "fallback";
+
+const destinations = {
+  home: { target: earthCenter, camera: new Vector3(0, 1.6, 6) },
+  login: { target: marsCenter, camera: new Vector3(-35.147, 0, -63) },
+  signup: { target: sunCenter, camera: new Vector3(35.147, 0, -63) },
+};
 
 export function createGlobe(host: HTMLElement, onStatus: (status: GlobeStatus) => void) {
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ alpha: true, antialias: true });
+    renderer = new WebGLRenderer({ antialias: true });
   } catch {
     onStatus("fallback");
     return null;
   }
 
-  let disposed = false;
-  let frame = 0;
-  let focused = false;
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(40, 1, 0.1, 40);
-  camera.position.set(0, 0, 3.8);
-  const light = new DirectionalLight(0xfff4df, 2.1);
-  light.position.set(-3, 4, 5);
-  camera.add(light);
-  scene.add(camera, new AmbientLight(0xc8dcff, 1.4));
+  const manager = new LoadingManager();
+  const space = createSpaceScene(new TextureLoader(manager));
+  const camera = new PerspectiveCamera(75, 1, 0.1, 1000);
+  camera.position.copy(destinations.home.camera);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   host.append(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(earthCenter);
   controls.enablePan = false;
-  controls.minDistance = 1.7;
-  controls.maxDistance = 6;
-  controls.rotateSpeed = 0.65;
-  const render = () => {
-    if (!disposed) renderer.render(scene, camera);
-  };
-  const stopFlight = () => cancelAnimationFrame(frame);
-  controls.addEventListener("change", render);
-  controls.addEventListener("start", stopFlight);
+  controls.minDistance = 1.5;
+  controls.maxDistance = 4;
+  controls.zoomSpeed = 0.6;
+  controls.update();
 
-  const fail = () => {
-    if (!disposed) onStatus("fallback");
-  };
-  const loader = new TextureLoader();
-  const dayMap = loader.load("/images/earth.jpg", () => {
-    if (disposed) return;
-    render();
-    onStatus("ready");
-  }, undefined, fail);
-  dayMap.colorSpace = SRGBColorSpace;
-  const geometry = new SphereGeometry(1, 72, 48);
-  const surface = new MeshPhongMaterial({ map: dayMap, shininess: 6 });
-  const earth = new Mesh(geometry, surface);
-  scene.add(earth);
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let flight: ((time: number) => void) | null = null;
+  let frame = 0;
+  let elapsed = 0;
+  let lastTime = 0;
+  let ready = false;
+  let failed = false;
+  let contextLost = false;
+  let disposed = false;
+  let firstView = true;
 
-  const cloudMap = loader.load("/images/clouds.jpg", render);
-  const cloudsMaterial = new MeshBasicMaterial({
-    alphaMap: cloudMap, transparent: true, opacity: 0.34, depthWrite: false,
-  });
-  const clouds = new Mesh(geometry, cloudsMaterial);
-  clouds.scale.setScalar(1.004);
-  earth.add(clouds);
-
-  const pinGeometry = new RingGeometry(0.012, 0.022, 32);
-  const pinMaterial = new MeshBasicMaterial({ color: 0xffbd1f });
-  const pin = new Mesh(pinGeometry, pinMaterial);
-  earth.add(pin);
-
-  function focus(country: Country) {
-    stopFlight();
-    const lat = MathUtils.degToRad(country.lat);
-    const lng = MathUtils.degToRad(country.lng);
-    // SphereGeometry puts longitude 0 on +X and longitude 90E on -Z.
-    const normal = new Vector3(Math.cos(lat) * Math.cos(lng), Math.sin(lat), -Math.cos(lat) * Math.sin(lng));
-    pin.position.copy(normal).multiplyScalar(1.009);
-    pin.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), normal);
-    const start = new Spherical().setFromVector3(camera.position);
-    const end = new Spherical().setFromVector3(normal);
-    const arc = Math.atan2(Math.sin(end.theta - start.theta), Math.cos(end.theta - start.theta));
-    const duration = focused && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 520 : 0;
-    focused = true;
-    const startedAt = performance.now();
-
-    function move(now: number) {
-      const elapsed = duration ? Math.min((now - startedAt) / duration, 1) : 1;
-      const t = 1 - (1 - elapsed) ** 3;
-      camera.position.setFromSphericalCoords(start.radius, MathUtils.lerp(start.phi, end.phi, t), start.theta + arc * t);
-      controls.update();
-      if (elapsed < 1) frame = requestAnimationFrame(move);
+  function requestFrame() {
+    if (!disposed && !frame && !document.hidden && !contextLost && ready) {
+      frame = requestAnimationFrame(draw);
     }
-    move(startedAt);
-    render();
+  }
+  function draw(time: number) {
+    frame = 0;
+    flight?.(time);
+    if (!motion.matches) {
+      elapsed += lastTime ? (time - lastTime) / 1000 : 0;
+      space.rotate(elapsed);
+    }
+    lastTime = time;
+    renderer.render(space.scene, camera);
+    if (flight || !motion.matches) requestFrame();
+  }
+
+  function setView(view: SceneView, country: Country | null) {
+    const { target, camera: destinationCamera } = destinations[view];
+    const startTarget = controls.target.clone();
+    const start = new Spherical().setFromVector3(camera.position.clone().sub(startTarget));
+    const end = new Spherical().setFromVector3(destinationCamera.clone().sub(target));
+    const initialHome = firstView && view === "home" && !country;
+    firstView = false;
+    space.pin.visible = view === "home" && country !== null;
+    if (country && view === "home") {
+      const lat = MathUtils.degToRad(country.lat);
+      const lng = MathUtils.degToRad(country.lng);
+      const normal = new Vector3(Math.cos(lat) * Math.cos(lng), Math.sin(lat), -Math.cos(lat) * Math.sin(lng));
+      space.pin.position.copy(normal).multiplyScalar(1.014);
+      space.pin.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), normal);
+      end.setFromVector3(normal).radius = 2.5;
+    }
+
+    if (initialHome) return;
+    // Interpolate the look-at point and orbit separately so a flight never crosses its own target.
+    const arc = Math.atan2(Math.sin(end.theta - start.theta), Math.cos(end.theta - start.theta));
+    const startedAt = performance.now();
+    const minDistance = view === "home" ? 1.5 : 2;
+    const maxDistance = view === "home" ? 4 : 5;
+    end.radius = MathUtils.clamp(end.radius, minDistance, maxDistance);
+    controls.enabled = false;
+    controls.minDistance = Math.min(start.radius, minDistance);
+    controls.maxDistance = Math.max(start.radius, maxDistance);
+    flight = (time) => {
+      const p = motion.matches ? 1 : MathUtils.clamp((time - startedAt) / 1100, 0, 1);
+      const t = p * p * (3 - 2 * p);
+      controls.target.lerpVectors(startTarget, target, t);
+      camera.position.setFromSphericalCoords(
+        MathUtils.lerp(start.radius, end.radius, t),
+        MathUtils.lerp(start.phi, end.phi, t),
+        start.theta + arc * t,
+      ).add(controls.target);
+      if (p === 1) {
+        controls.minDistance = minDistance;
+        controls.maxDistance = maxDistance;
+        controls.enabled = true;
+        flight = null;
+      }
+      controls.update();
+    };
+    requestFrame();
   }
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = host;
     if (!width || !height) return;
     camera.aspect = width / height;
-    // Keep the whole globe visible on narrow viewports at the initial distance.
-    camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(20)) / Math.min(camera.aspect, 1)));
+    // On portrait screens preserve the original horizontal fit of the globe.
+    camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(37.5)) / Math.min(camera.aspect, 1)));
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
-    render();
+    requestFrame();
   }
+  function suspend() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    lastTime = 0;
+  }
+  function onVisibility() {
+    if (document.hidden) suspend();
+    else requestFrame();
+  }
+  function onContextLost() {
+    contextLost = true;
+    suspend();
+    onStatus("fallback");
+  }
+  function onContextRestored() {
+    contextLost = false;
+    if (ready) {
+      onStatus("ready");
+      requestFrame();
+    }
+  }
+
+  manager.onError = () => { failed = true; };
+  manager.onLoad = () => {
+    if (disposed) return;
+    ready = !failed;
+    onStatus(ready && !contextLost ? "ready" : "fallback");
+    requestFrame();
+  };
+  controls.addEventListener("change", requestFrame);
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
-  renderer.domElement.addEventListener("webglcontextlost", fail);
-  const restore = () => {
-    if (dayMap.image) {
-      render();
-      onStatus("ready");
-    }
-  };
-  renderer.domElement.addEventListener("webglcontextrestored", restore);
+  document.addEventListener("visibilitychange", onVisibility);
+  motion.addEventListener("change", requestFrame);
+  renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+  renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
 
   return {
-    focus,
+    setView,
     dispose() {
       disposed = true;
-      stopFlight();
+      suspend();
       observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      motion.removeEventListener("change", requestFrame);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       controls.dispose();
-      renderer.domElement.removeEventListener("webglcontextlost", fail);
-      renderer.domElement.removeEventListener("webglcontextrestored", restore);
-      geometry.dispose();
-      pinGeometry.dispose();
-      surface.dispose();
-      cloudsMaterial.dispose();
-      pinMaterial.dispose();
-      dayMap.dispose();
-      cloudMap.dispose();
+      space.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

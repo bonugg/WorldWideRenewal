@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useId, useState } from "react";
-import { countries } from "@/lib/countries";
+import { useId, useRef, useState, type ChangeEvent } from "react";
+import AccountPanel from "./AccountPanel";
+import { countries, type Country } from "@/lib/countries";
+import type { SceneView } from "@/lib/create-globe";
 
 const Globe = dynamic(() => import("./Globe"), {
   ssr: false,
@@ -21,97 +23,155 @@ function formatCoordinate(value: number, positive: string, negative: string) {
 
 export default function Explorer() {
   const selectId = useId();
-  const firstCountry = countries[0];
-  const [selectedCode, setSelectedCode] = useState(firstCountry?.code ?? "");
-  const selectedCountry =
-    countries.find((country) => country.code === selectedCode) ?? firstCountry;
+  const [view, setView] = useState<SceneView>("home");
+  const [country, setCountry] = useState<Country | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const mobileToggle = useRef<HTMLButtonElement>(null);
 
-  if (!selectedCountry) {
-    return (
-      <main className="explorer explorer--empty">
-        <p>표시할 위치가 없습니다.</p>
-      </main>
-    );
-  }
+  const goHome = () => {
+    setView("home");
+    setCountry(null);
+    setRevision((current) => current + 1);
+    setSidebarOpen(false);
+  };
+
+  const openAccount = (nextView: Exclude<SceneView, "home">) => {
+    setView(nextView);
+    setSidebarOpen(false);
+  };
+
+  const handleCountryChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const nextCountry = countries.find((item) => item.code === event.target.value) ?? null;
+    setView("home");
+    setCountry(nextCountry);
+    setSidebarOpen(false);
+  };
 
   return (
     <main className="explorer">
-      <div className="explorer-backdrop" aria-hidden="true" />
-
-      <header className="explorer-header">
-        <div className="explorer-brand">
-          <Image
-            src="/images/logo.png"
-            alt="World Wide Chat"
-            width={520}
-            height={132}
-            priority
-            unoptimized
-          />
+      <aside
+        className={`explorer-sidebar ${sidebarOpen ? "explorer-sidebar--open" : "explorer-sidebar--closed"}`}
+        aria-label="World Wide Chat 메뉴"
+        onKeyDown={(event) => {
+          if (sidebarOpen && event.key === "Escape") {
+            setSidebarOpen(false);
+            mobileToggle.current?.focus();
+          }
+        }}
+      >
+        <div className="explorer-logo-box">
+          <button className="explorer-logo-button" type="button" onClick={goHome} aria-label="홈으로 이동">
+            <Image
+              src="/images/logo.png"
+              alt="World Wide Chat"
+              width={520}
+              height={132}
+              priority
+              unoptimized
+            />
+          </button>
         </div>
-      </header>
 
-      <section className="explorer-content" aria-labelledby="explorer-title">
-        <div className="explorer-intro">
-          <h1 id="explorer-title">세계를 한눈에<br />둘러보세요.</h1>
-        </div>
-
-        <div className="explorer-workspace">
-          <div className="explorer-globe-column">
-            <div className="explorer-globe-viewport">
-              <div className="explorer-globe-orbit explorer-globe-orbit--outer" aria-hidden="true" />
-              <div className="explorer-globe-orbit explorer-globe-orbit--inner" aria-hidden="true" />
-              <div className="explorer-globe-crosshair explorer-globe-crosshair--horizontal" aria-hidden="true" />
-              <div className="explorer-globe-crosshair explorer-globe-crosshair--vertical" aria-hidden="true" />
-              <div className="explorer-globe-canvas">
-                <Globe country={selectedCountry} />
-              </div>
-            </div>
+        <div className="explorer-sidebar-controls">
+          <div className="explorer-sidebar-hover-icon" aria-hidden="true">
+            <span />
+            <span />
+            <span />
           </div>
+          <button
+            className={`explorer-sidebar-toggle ${sidebarOpen ? "explorer-sidebar-toggle--open" : ""}`}
+            type="button"
+            aria-label={sidebarOpen ? "사이드바 닫기" : "사이드바 열기"}
+            ref={mobileToggle}
+            aria-expanded={sidebarOpen}
+            aria-controls="explorer-navigation"
+            onClick={() => setSidebarOpen((open) => !open)}
+          >
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
+        </div>
 
-          <aside className="explorer-panel" aria-label="국가 선택 패널">
-            <div className="explorer-panel-heading">
-              <div>
-                <h2>나라와 도시 선택</h2>
-              </div>
-              <span className="explorer-country-code" aria-label={`국가 코드 ${selectedCountry.code}`}>
-                {selectedCountry.code}
-              </span>
-            </div>
+        <nav id="explorer-navigation" className="explorer-navigation" aria-label="주 메뉴">
+          <button
+            className={`explorer-menu-button ${view === "home" ? "explorer-menu-button--active" : ""}`}
+            type="button"
+            aria-label="Home"
+            aria-current={view === "home" ? "page" : undefined}
+            onClick={goHome}
+          >
+            <span className="explorer-menu-initial" aria-hidden="true">H</span>
+            <span>ome</span>
+          </button>
+          <button
+            className={`explorer-menu-button ${view === "login" ? "explorer-menu-button--active" : ""}`}
+            type="button"
+            aria-label="Login"
+            aria-current={view === "login" ? "page" : undefined}
+            onClick={() => openAccount("login")}
+          >
+            <span className="explorer-menu-initial" aria-hidden="true">L</span>
+            <span>ogin</span>
+          </button>
+          <button
+            className={`explorer-menu-button ${view === "signup" ? "explorer-menu-button--active" : ""}`}
+            type="button"
+            aria-label="SignUp"
+            aria-current={view === "signup" ? "page" : undefined}
+            onClick={() => openAccount("signup")}
+          >
+            <span className="explorer-menu-initial" aria-hidden="true">S</span>
+            <span>ignUp</span>
+          </button>
+        </nav>
 
-            <div className="explorer-select-group">
+        <div className="explorer-sidebar-footer">
+          <details className="explorer-country-details">
+            <summary>
+              <span>국가 탐색</span>
+              <span className="explorer-country-summary-code">{country?.code ?? "선택 안 함"}</span>
+            </summary>
+            <div className="explorer-country-body">
               <label htmlFor={selectId}>나라 선택</label>
-              <select
-                id={selectId}
-                value={selectedCountry.code}
-                onChange={(event) => setSelectedCode(event.target.value)}
-              >
-                {countries.map((country) => (
-                  <option key={country.code} value={country.code}>
-                    {country.name} · {country.city} ({country.code})
+              <select id={selectId} value={country?.code ?? ""} onChange={handleCountryChange}>
+                <option value="">국가 선택</option>
+                {countries.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.name} · {item.city} ({item.code})
                   </option>
                 ))}
               </select>
-            </div>
 
-            <div className="explorer-location" aria-live="polite">
-              <p className="explorer-location-label">현재 위치</p>
-              <h3>{selectedCountry.city}</h3>
-              <p className="explorer-location-country">{selectedCountry.name}</p>
+              {country ? (
+                <div className="explorer-country-location" aria-live="polite">
+                  <p>{country.city}, {country.name}</p>
+                  <dl aria-label="선택한 위치 좌표">
+                    <div>
+                      <dt>위도</dt>
+                      <dd>{formatCoordinate(country.lat, "N", "S")}</dd>
+                    </div>
+                    <div>
+                      <dt>경도</dt>
+                      <dd>{formatCoordinate(country.lng, "E", "W")}</dd>
+                    </div>
+                  </dl>
+                </div>
+              ) : (
+                <p className="explorer-country-empty">나라를 선택하면 좌표가 표시됩니다.</p>
+              )}
             </div>
-
-            <dl className="explorer-coordinates" aria-label="위치 좌표">
-              <div>
-                <dt>위도</dt>
-                <dd>{formatCoordinate(selectedCountry.lat, "N", "S")}</dd>
-              </div>
-              <div>
-                <dt>경도</dt>
-                <dd>{formatCoordinate(selectedCountry.lng, "E", "W")}</dd>
-              </div>
-            </dl>
-          </aside>
+          </details>
+          <div className="explorer-copyright">@2023 WWC, Inc</div>
         </div>
+      </aside>
+
+      <section className="explorer-scene" aria-label="World Wide Chat 지구본">
+        <div className="explorer-globe-canvas">
+          <Globe view={view} country={country} revision={revision} />
+        </div>
+        {view !== "home" ? <AccountPanel key={view} view={view} /> : null}
       </section>
     </main>
   );

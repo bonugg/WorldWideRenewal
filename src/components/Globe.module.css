@@ -1,18 +1,26 @@
 .stage, .scene { width: 100%; height: 100%; }
-.stage { position: relative; }
-.scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.stage { position: relative; background: #050509 url("/images/space.jpg") center / cover; }
+.scene canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .scene canvas:active { cursor: grabbing; }
-.fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; }
-.map { position: relative; width: 90%; aspect-ratio: 2; background: url("/images/earth.jpg") center / 100% 100%; }
+.fallback, .loading { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 0; background: #050509 url("/images/space.jpg") center / cover; }
+.map { position: relative; width: min(88%, 900px, 160vh); aspect-ratio: 2; background: url("/images/earth.jpg") center / cover; }
 .map span { position: absolute; width: 10px; height: 10px; transform: translate(-50%, -50%); background: #ffbd1f; border: 2px solid #fff; border-radius: 50%; }
-.fallback p { color: #d4d9df; font-size: .875rem; }
-.hint {
+.mars, .sun { width: min(44vw, 44vh); aspect-ratio: 1; border-radius: 50%; background-position: center; background-size: auto 100%; }
+.mars { background-image: url("/images/mars.webp"); }
+.sun { background-image: url("/images/sun.webp"); }
+.fallback p, .loading { color: #d4d9df; font-size: .875rem; }
+.loading { background: #000; color: #ccc; font-weight: 700; }
+.loading::before {
+  content: "";
   position: absolute;
-  bottom: 0;
-  width: 100%;
-  margin: 0;
-  text-align: center;
-  color: #b4c1cf;
-  font-size: .75rem;
-  pointer-events: none;
+  width: 140px;
+  height: 140px;
+  border: 8px solid #ccc;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .loading::before { animation: none; }
 }

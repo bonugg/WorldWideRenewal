@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Country } from "@/lib/countries";
-import { createGlobe } from "@/lib/create-globe";
+import { createGlobe, type SceneView } from "@/lib/create-globe";
 import styles from "./Globe.module.css";
 
-export default function Globe({ country }: { country: Country }) {
+type Props = { view: SceneView; country: Country | null; revision: number };
+
+export default function Globe({ view, country, revision }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const globe = useRef<ReturnType<typeof createGlobe>>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const label = view === "home" ? (country ? country.city + " 위치가 표시된 지도" : "지구") :
+    view === "login" ? "화성" : "태양";
 
   useEffect(() => {
     if (!container.current) return;
@@ -20,26 +24,24 @@ export default function Globe({ country }: { country: Country }) {
   }, []);
 
   useEffect(() => {
-    globe.current?.focus(country);
-  }, [country]);
+    globe.current?.setView(view, country);
+  }, [view, country, revision]);
 
   return (
-    <div className={styles.stage} role="group" aria-label={country.city + " 위치가 표시된 지도"}>
+    <div className={styles.stage} role="group" aria-label={label}>
       <div ref={container} className={styles.scene} />
-      {status === "ready" && (
-        <p className={styles.hint}>드래그로 회전 · 휠 또는 두 손가락으로 확대 및 축소</p>
-      )}
-      {status !== "ready" && (
+      {status === "loading" && <p className={styles.loading} role="status">우주 장면을 불러오는 중…</p>}
+      {status === "fallback" && (
         <div className={styles.fallback}>
-          <div className={styles.map}>
-            <span
-              style={{
+          {view === "home" ? (
+            <div className={styles.map}>
+              {country && <span style={{
                 left: ((country.lng + 180) / 360) * 100 + "%",
                 top: ((90 - country.lat) / 180) * 100 + "%",
-              }}
-            />
-          </div>
-          <p>{status === "loading" ? "지구본을 불러오는 중…" : "2D 지도 보기"}</p>
+              }} />}
+            </div>
+          ) : <div className={view === "login" ? styles.mars : styles.sun} />}
+          <p>{view === "home" ? "2D 지도 보기" : label + " · 2D 보기"}</p>
         </div>
       )}
     </div>

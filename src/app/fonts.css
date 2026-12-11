@@ -1,0 +1,15 @@
+@font-face {
+  font-family: "Orbit";
+  src: url("/fonts/orbit.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Russo One";
+  src: url("/fonts/russo-one.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
