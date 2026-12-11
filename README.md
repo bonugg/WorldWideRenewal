@@ -26,7 +26,7 @@ npm run dev
 
 ## 개발 규칙
 
-데이터 조회와 변환에는 FxTS를 사용하며, 폼과 메뉴에는 Astryx 공통 테마를 적용합니다.
+데이터 조회와 변환에는 FxTS를 사용하며, 폼과 메뉴에는 Astryx 공통 테마를 적용합니다. 화면 배치와 반응형 스타일에는 Tailwind CSS v4를 사용합니다.
 
 - [FSD-Lite 폴더와 파일 구조](docs/convention/fsd.md)
 - [컴포넌트 배치와 공통화 기준](docs/convention/components.md)

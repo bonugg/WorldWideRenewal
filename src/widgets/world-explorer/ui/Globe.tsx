@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Country } from "@/entities/country";
 import { createGlobe, type SceneView } from "../lib/create-globe";
 
-import styles from "./Globe.module.css";
+const spaceBackground = "bg-[#050509] bg-[url(/images/space.jpg)] bg-cover bg-center";
+const overlay = "absolute inset-0 m-0 flex flex-col items-center justify-center";
+const planet = "aspect-square w-[min(44vw,44vh)] rounded-full bg-size-[auto_100%] bg-center";
 
 type Props = { view: SceneView; country: Country | null; revision: number };
 
@@ -33,20 +35,40 @@ export default function Globe({ view, country, revision }: Props) {
   }, [view, country, revision]);
 
   return (
-    <div className={styles.stage} role="group" aria-label={label}>
-      <div ref={container} className={styles.scene} />
-      {status === "loading" && <p className={styles.loading} role="status">우주 장면을 불러오는 중…</p>}
+    <div className={`relative size-full ${spaceBackground}`} role="group" aria-label={label}>
+      <div
+        ref={container}
+        className="size-full [&_canvas]:block [&_canvas]:size-full [&_canvas]:cursor-grab [&_canvas]:touch-none [&_canvas:active]:cursor-grabbing"
+      />
+      {status === "loading" && (
+        <p className={`${overlay} bg-black text-[0.875rem] font-bold text-[#ccc]`} role="status">
+          <span
+            aria-hidden="true"
+            className="absolute size-35 animate-spin rounded-full border-8 border-solid border-[#ccc] border-t-transparent motion-reduce:animate-none"
+          />
+          우주 장면을 불러오는 중…
+        </p>
+      )}
       {status === "fallback" && (
-        <div className={styles.fallback}>
+        <div className={`${overlay} ${spaceBackground}`}>
           {view === "home" ? (
-            <div className={styles.map}>
-              {country && <span style={{
-                left: ((country.lng + 180) / 360) * 100 + "%",
-                top: ((90 - country.lat) / 180) * 100 + "%",
-              }} />}
+            <div className="relative aspect-2 w-[min(88%,56.25rem,160vh)] bg-[url(/images/earth.jpg)] bg-cover bg-center">
+              {country && (
+                <span
+                  className="absolute size-2.5 -translate-1/2 rounded-full border-2 border-solid border-white bg-(--color-accent)"
+                  style={{
+                    left: ((country.lng + 180) / 360) * 100 + "%",
+                    top: ((90 - country.lat) / 180) * 100 + "%",
+                  }}
+                />
+              )}
             </div>
-          ) : <div className={view === "login" ? styles.mars : styles.sun} />}
-          <p>{view === "home" ? "2D 지도 보기" : label + " · 2D 보기"}</p>
+          ) : (
+            <div className={`${planet} ${view === "login" ? "bg-[url(/images/mars.webp)]" : "bg-[url(/images/sun.webp)]"}`} />
+          )}
+          <p className="text-[0.875rem] text-[#d4d9df]">
+            {view === "home" ? "2D 지도 보기" : label + " · 2D 보기"}
+          </p>
         </div>
       )}
     </div>

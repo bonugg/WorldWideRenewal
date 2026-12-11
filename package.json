@@ -25,12 +25,14 @@
   },
   "devDependencies": {
     "@astryxdesign/cli": "0.7.22",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   }
 }

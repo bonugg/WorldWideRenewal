@@ -13,6 +13,15 @@
 
 폼을 옮길 때는 `Button`, `TextInput`, `CheckboxInput`, `Selector`, `Field`를 먼저 확인한다. 화면별 CSS에서 Astryx 내부 선택자를 덮거나 컴포넌트마다 같은 색상 값을 복사하지 않는다. 테마 변경은 로그인·가입 양쪽에서 확인한다. 특히 비활성 버튼과 키보드 포커스는 원래의 동작과 식별성을 유지해야 한다.
 
+## Tailwind CSS로 화면 배치하기
+
+화면을 소유한 슬라이스의 JSX에서 Tailwind CSS v4 유틸리티로 간격·크기·정렬·반응형 상태를 작성한다. 예를 들어 계정 패널의 너비는 패널의 `w-full max-w-[31.25rem]`이 담당하고, 패널 안 입력 컨트롤의 공통 높이는 Astryx 테마가 담당한다.
+
+- `src/app/globals.css`에서 Tailwind 테마와 유틸리티를 로드한다. 전역 초기화는 Astryx reset을 사용한다. Turbopack은 이 진입점에서 `src`의 TypeScript 파일을 스캔해 CSS를 생성한다.
+- 브랜드 색은 `bg-surface`, `border-line`, `text-accent`처럼 Astryx 토큰을 참조하는 유틸리티를 쓴다. 새 공통 색상은 Astryx 테마에서 정의한다.
+- 좁은 화면을 기본으로 두고 `compact-up:`, `form-wide:`, `desktop:`으로 기존 너비 경계인 24.375rem, 26.25rem, 45rem을 **초과할 때** 확장한다. `short-screen:`은 높이가 42.5rem 이하인 화면의 폼 간격에 사용한다.
+- 상태에 따라 클래스가 달라지면 각 경우의 클래스 이름 전체를 소스에 쓴다. 지도 핀의 좌표처럼 실행 중 계산되는 값은 인라인 스타일로 전달하고, 포커스·모션 감소처럼 모든 화면에 적용할 규칙은 전역에서 관리한다.
+
 ## 이 저장소에서 테마 변경하기
 
 1. `src/shared/theme/worldwide.ts`의 `defineTheme`에서 시맨틱 토큰이나 컴포넌트 변형을 수정한다. 예를 들어 사이드바 메뉴는 `Button`의 `navigation` 변형을 사용한다.
