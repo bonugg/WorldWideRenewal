@@ -1,0 +1,18 @@
+.stage, .scene { width: 100%; height: 100%; }
+.stage { position: relative; }
+.scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.scene canvas:active { cursor: grabbing; }
+.fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; }
+.map { position: relative; width: 90%; aspect-ratio: 2; background: url("/images/earth.jpg") center / 100% 100%; }
+.map span { position: absolute; width: 10px; height: 10px; transform: translate(-50%, -50%); background: #ffbd1f; border: 2px solid #fff; border-radius: 50%; }
+.fallback p { color: #d4d9df; font-size: .875rem; }
+.hint {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  color: #b4c1cf;
+  font-size: .75rem;
+  pointer-events: none;
+}
