@@ -351,7 +351,7 @@ export const worldwideTheme = {
         "fontFamily": "\"Russo One\", sans-serif"
       },
       "size:lg": {
-        "minHeight": "50px"
+        "minHeight": "3.125rem"
       },
       "variant:navigation": {
         "fontFamily": "Orbit, sans-serif",
@@ -359,11 +359,11 @@ export const worldwideTheme = {
         "color": "var(--color-text-primary)",
         "justifyContent": "flex-start",
         "width": "100%",
-        "height": "50px",
-        "paddingInline": "30px",
+        "height": "3.125rem",
+        "paddingInline": "1.875rem",
         "borderTop": "1px solid var(--color-border)",
         "borderRadius": "0",
-        "fontSize": "13px",
+        "fontSize": "0.8125rem",
         "fontWeight": "400"
       }
     },
@@ -492,12 +492,12 @@ export const worldwideTheme = {
     },
     "text-input": {
       "base": {
-        "minHeight": "50px"
+        "minHeight": "3.125rem"
       }
     },
     "selector": {
       "base": {
-        "minHeight": "50px"
+        "minHeight": "3.125rem"
       }
     }
   },

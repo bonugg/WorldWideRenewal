@@ -2,6 +2,7 @@ import {
   LoadingManager, MathUtils, PerspectiveCamera, Spherical, TextureLoader, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
 import type { Country } from "@/entities/country";
 import { createSpaceScene, earthCenter, marsCenter, sunCenter } from "./space-scene";
 

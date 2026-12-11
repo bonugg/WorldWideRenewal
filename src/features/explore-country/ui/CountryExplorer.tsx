@@ -1,11 +1,15 @@
 import { map, pipe, toArray } from "@fxts/core";
+
 import { countries, findCountryByCode, type Country } from "@/entities/country";
 import { OptionSelect } from "@/shared/ui/option-select";
+
 import "./country-explorer.css";
 
 const options = pipe(
   countries,
-  map((country) => ({ value: country.code, label: `${country.name} · ${country.city} (${country.code})` })),
+  map((country) => {
+    return { value: country.code, label: `${country.name} · ${country.city} (${country.code})` };
+  }),
   toArray,
 );
 
@@ -29,7 +33,9 @@ export function CountryExplorer({ country, onSelect }: Props) {
           value={country?.code ?? ""}
           options={options}
           placeholder="국가 선택"
-          onChange={(code) => onSelect(findCountryByCode(code))}
+          onChange={(code) => {
+            onSelect(findCountryByCode(code));
+          }}
           clearable
         />
 

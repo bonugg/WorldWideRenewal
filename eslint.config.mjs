@@ -9,6 +9,8 @@ export default defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
+      "arrow-body-style": ["error", "always"],
+      "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
       "no-restricted-syntax": [
         "error",
         {

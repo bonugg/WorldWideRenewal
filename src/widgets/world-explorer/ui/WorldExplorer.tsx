@@ -1,45 +1,70 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
+import { map, toArray } from "@fxts/core";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { Button } from "@astryxdesign/core/Button";
+
 import type { Country } from "@/entities/country";
-import { AccountPanel } from "@/features/account-form";
 import { CountryExplorer } from "@/features/explore-country";
 import type { SceneView } from "../lib/create-globe";
+
 import "./world-explorer.css";
 
-const Globe = dynamic(() => import("./Globe"), {
-  ssr: false,
-  loading: () => (
-    <div className="explorer-globe-loading" role="status" aria-live="polite">
-      지구본을 불러오는 중…
-    </div>
-  ),
+const Globe = dynamic(
+  () => {
+    return import("./Globe");
+  },
+  {
+    ssr: false,
+    loading: () => {
+      return (
+        <div className="explorer-globe-loading" role="status" aria-live="polite">
+          지구본을 불러오는 중…
+        </div>
+      );
+    },
+  },
+);
+
+const AccountPanel = dynamic(() => {
+  return import("@/features/account-form").then((module) => {
+    return module.AccountPanel;
+  });
 });
 
-const menuItems = [
+type MenuItem = { destination: SceneView; label: string };
+
+const menuItems: readonly MenuItem[] = [
   { destination: "home", label: "Home" },
   { destination: "login", label: "Login" },
   { destination: "signup", label: "SignUp" },
-] as const;
+];
 
 export function WorldExplorer() {
   const [view, setView] = useState<SceneView>("home");
   const [country, setCountry] = useState<Country | null>(null);
   const [revision, setRevision] = useState(0);
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const mobileToggle = useRef<HTMLButtonElement>(null);
 
   const goHome = () => {
     setView("home");
     setCountry(null);
-    setRevision((current) => current + 1);
+    setRevision((current) => {
+      return current + 1;
+    });
     setSidebarOpen(false);
   };
 
-  const openAccount = (nextView: Exclude<SceneView, "home">) => {
+  const handleNavigation = (nextView: SceneView) => {
+    if (nextView === "home") {
+      goHome();
+      return;
+    }
+
     setView(nextView);
     setSidebarOpen(false);
   };
@@ -49,6 +74,22 @@ export function WorldExplorer() {
     setCountry(nextCountry);
     setSidebarOpen(false);
   };
+
+  function renderMenuItem({ destination, label }: MenuItem) {
+    return (
+      <Button
+        key={destination}
+        label={label}
+        variant="navigation"
+        aria-current={view === destination ? "page" : undefined}
+        onClick={() => {
+          handleNavigation(destination);
+        }}
+      >
+        <span><span className="explorer-menu-initial">{label[0]}</span>{label.slice(1)}</span>
+      </Button>
+    );
+  }
 
   return (
     <main className="explorer">
@@ -89,7 +130,11 @@ export function WorldExplorer() {
             ref={mobileToggle}
             aria-expanded={sidebarOpen}
             aria-controls="explorer-navigation"
-            onClick={() => setSidebarOpen((open) => !open)}
+            onClick={() => {
+              setSidebarOpen((open) => {
+                return !open;
+              });
+            }}
           >
             <span aria-hidden="true" />
             <span aria-hidden="true" />
@@ -98,17 +143,7 @@ export function WorldExplorer() {
         </div>
 
         <nav id="explorer-navigation" className="explorer-navigation" aria-label="주 메뉴">
-          {menuItems.map(({ destination, label }) => (
-            <Button
-              key={destination}
-              label={label}
-              variant="navigation"
-              aria-current={view === destination ? "page" : undefined}
-              onClick={() => destination === "home" ? goHome() : openAccount(destination)}
-            >
-              <span><span className="explorer-menu-initial">{label[0]}</span>{label.slice(1)}</span>
-            </Button>
-          ))}
+          {toArray(map(renderMenuItem, menuItems))}
         </nav>
 
         <div className="explorer-sidebar-footer">

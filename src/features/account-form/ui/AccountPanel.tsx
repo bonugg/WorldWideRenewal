@@ -5,12 +5,13 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { map, pipe, toArray } from "@fxts/core";
 import Image from "next/image";
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+
 import { countries } from "@/entities/country";
+import { OptionSelect } from "@/shared/ui/option-select";
 import { forgetRememberedId, readRememberedId, rememberId } from "../model/remembered-id";
 import { isValidEmail, isValidId, isValidNickname, isValidPassword, isValidPhone } from "../model/validation";
-import { OptionSelect } from "@/shared/ui/option-select";
+
 import styles from "./AccountPanel.module.css";
 
 type AccountPanelProps = {
@@ -19,7 +20,9 @@ type AccountPanelProps = {
 
 const countryOptions = pipe(
   countries,
-  map((country) => ({ value: country.code, label: country.code })),
+  map((country) => {
+    return { value: country.code, label: country.code };
+  }),
   toArray,
 );
 
@@ -42,13 +45,15 @@ function KeyIcon() {
 export function AccountPanel({ view }: AccountPanelProps) {
   const [loginId, setLoginId] = useState(readRememberedId);
   const [loginPassword, setLoginPassword] = useState("");
-  const [rememberAccount, setRememberAccount] = useState(() => Boolean(readRememberedId()));
+  const [rememberAccount, setRememberAccount] = useState(Boolean(loginId));
+
   const [signupId, setSignupId] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupNickname, setSignupNickname] = useState("");
   const [signupCountry, setSignupCountry] = useState("");
   const [signupPhone, setSignupPhone] = useState("");
+
   const [feedback, setFeedback] = useState("");
 
   const isSignupIdValid = isValidId(signupId);
@@ -57,7 +62,9 @@ export function AccountPanel({ view }: AccountPanelProps) {
   const isSignupNicknameValid = isValidNickname(signupNickname);
   const isSignupPhoneValid = isValidPhone(signupPhone);
 
-  const clearFeedback = () => setFeedback("");
+  const clearFeedback = () => {
+    setFeedback("");
+  };
 
   const handleLoginSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

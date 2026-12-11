@@ -2,7 +2,7 @@ import {
   AdditiveBlending, AmbientLight, BackSide, BufferGeometry, Color, DirectionalLight,
   DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, MeshPhongMaterial,
   NoColorSpace, Points, PointsMaterial, RingGeometry, Scene, ShaderMaterial, SphereGeometry,
-  SRGBColorSpace, TextureLoader, Vector3, type Material, type Texture,
+  SRGBColorSpace, Vector3, type Material, type Texture, type TextureLoader,
 } from "three";
 
 export const earthCenter = new Vector3(0, 0, 3);
