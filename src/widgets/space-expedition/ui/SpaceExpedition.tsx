@@ -41,7 +41,8 @@ export default function SpaceExpedition() {
     return telemetry(createMission());
   });
   const [records, setRecords] = useState(readSurveyLog);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState("");
+  const [ready, setReady] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -53,18 +54,19 @@ export default function SpaceExpedition() {
     const mission = missionRef.current ?? startingMission();
     missionRef.current = mission;
     let stopped = false;
-    function fail() {
+    function fail(message: string) {
       stopped = true;
-      setFailed(true);
+      setFailure(message);
       inputs.clear();
     }
     try {
       engine.current = createExpeditionScene(stage, label, mission);
     } catch {
-      fail();
+      fail("브라우저의 하드웨어 가속 설정을 확인하세요.");
       return;
     }
     const scene = engine.current;
+    let loaded = false;
     let frame = 0;
     let previous = 0;
     let lastReport = 0;
@@ -93,7 +95,7 @@ export default function SpaceExpedition() {
     }
     function visibility() {
       stop();
-      if (document.hidden || stopped) {
+      if (document.hidden || stopped || !loaded) {
         return;
       }
       frame = requestAnimationFrame(draw);
@@ -105,7 +107,7 @@ export default function SpaceExpedition() {
       const target = event.target instanceof Element ? event.target : null;
       const field = target?.closest("input, textarea, select, [contenteditable=true], [role=listbox]");
       const selectorKey = target?.closest("[role=combobox]") && event.code.startsWith("Arrow");
-      if (field || selectorKey || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('[role=combobox][aria-expanded=true]')) {
+      if (!loaded || stopped || field || selectorKey || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('[role=combobox][aria-expanded=true]')) {
         return;
       }
       if (event.code === "KeyE") {
@@ -131,15 +133,28 @@ export default function SpaceExpedition() {
     function contextLost(event: Event) {
       event.preventDefault();
       stop();
-      fail();
+      fail("브라우저의 하드웨어 가속 설정을 확인하세요.");
     }
-    frame = requestAnimationFrame(draw);
+    scene.ready.then(() => {
+      if (stopped) {
+        return;
+      }
+      loaded = true;
+      setReady(true);
+      visibility();
+    }).catch(() => {
+      if (stopped) {
+        return;
+      }
+      fail("우주선과 우주복 모델을 불러올 수 없습니다.");
+    });
     stage.addEventListener("webglcontextlost", contextLost, true);
     window.addEventListener("blur", clearInputs);
     window.addEventListener("keydown", keyDown);
     window.addEventListener("keyup", keyUp);
     document.addEventListener("visibilitychange", visibility);
     return () => {
+      stopped = true;
       stop();
       stage.removeEventListener("webglcontextlost", contextLost, true);
       window.removeEventListener("blur", clearInputs);
@@ -193,16 +208,19 @@ export default function SpaceExpedition() {
       <div ref={host} role="img" aria-label="태양계 3D 비행 장면" className="absolute inset-0 [&_canvas]:block [&_canvas]:size-full" />
       <div ref={marker} hidden aria-hidden="true" className="pointer-events-none absolute -translate-x-1/2 pt-5 text-center text-[0.7rem] text-[#ffdaa0]
         before:absolute before:top-0 before:left-1/2 before:size-3 before:-translate-x-1/2 before:rotate-45 before:border before:border-solid before:border-[#ffca70]" />
-      {failed ? (
+      {failure ? (
         <section className="absolute inset-0 grid place-content-center gap-4 bg-surface p-8 text-center" aria-label="3D 장면 복구">
           <h1>3D 장면을 열 수 없습니다</h1>
-          <p>브라우저의 하드웨어 가속 설정을 확인하세요.</p>
+          <p>{failure}</p>
           <Button label="장면 다시 열기" onClick={() => {
-            setFailed(false);
+            setFailure("");
+            setReady(false);
             setAttempt((current) => { return current + 1; });
           }} />
           <Button as={Link} href="/" label="항해 지도로" variant="secondary" />
         </section>
+      ) : !ready ? (
+        <p role="status" className="absolute inset-0 grid place-items-center bg-surface text-white">탐험 장비를 불러오는 중…</p>
       ) : (
         <FlightDeck state={state} records={records} onRecord={record} onControl={control}
           onTarget={(id: PlanetId) => { command((mission) => { selectTarget(mission, id); }); }}

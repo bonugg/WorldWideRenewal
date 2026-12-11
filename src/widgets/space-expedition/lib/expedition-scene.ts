@@ -1,52 +1,43 @@
 import {
-  BufferGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Float32BufferAttribute,
-  FogExp2, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial,
-  Scene, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, Color, ConeGeometry, CylinderGeometry, EquirectangularReflectionMapping, FogExp2,
+  Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PMREMGenerator, PointLight, Scene,
+  SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, type Texture,
 } from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import { getPlanet } from "@/entities/planet";
+import { getPlanet, sun } from "@/entities/planet";
 import type { Mission, SurveyRecord } from "../model/mission";
-import { createAstronaut, createShip } from "./expedition-models";
+import { landingSiteId, landingSites } from "../model/landing-sites";
+import { loadStarSky } from "./sky-background";
+import { loadExpeditionModels } from "./expedition-models";
 import { releaseScene } from "./release-scene";
 import { createSolarSystem } from "./solar-system";
 import { createSurface } from "./surface-model";
 
-function starfield() {
-  const positions = [];
-  const colors = [];
-  const count = 2100;
-  for (let i = 0; i < count; i++) {
-    const y = 1 - (i + 0.5) * 2 / count;
-    const angle = i * 2.39996 + Math.sin(i * 17) * 0.04;
-    const r = Math.sqrt(1 - y * y);
-    positions.push(1100 * r * Math.cos(angle), 1100 * y, 1100 * r * Math.sin(angle));
-    const v = 0.3 + 0.7 * (0.5 + Math.cos(i * 107) / 2);
-    colors.push(v * 0.85, v * 0.93, v);
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-  return new Points(geometry, new PointsMaterial({ size: 1.25, sizeAttenuation: false, vertexColors: true }));
-}
-
 export function createExpeditionScene(host: HTMLElement, marker: HTMLElement, mission: Mission) {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
   host.append(renderer.domElement);
   const scene = new Scene();
-  const spaceColor = new Color("#060b17");
   const camera = new PerspectiveCamera(55, 1, 0.12, 1700);
-  const sky = starfield();
+  const sky = loadStarSky();
+  let panorama: Texture | null = null;
   const system = createSolarSystem();
-  const ship = createShip();
-  const avatar = createAstronaut();
-  const shadow = new Mesh(new CircleGeometry(1, 32), new MeshBasicMaterial({
-    color: "#241b1c", transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
-  }));
-  shadow.rotation.x = -Math.PI / 2;
-  const light = new DirectionalLight("#fff3d7", 2.5);
-  light.position.set(-90, 125, 65);
-  scene.add(system, sky, ship, avatar, shadow, light, new HemisphereLight("#ebf4ff", "#b78e7a", 1.85));
+  const ship = new Group();
+  const avatar = new Group();
+  const reflectionStudio = new RoomEnvironment();
+  const generator = new PMREMGenerator(renderer);
+  const reflections = generator.fromScene(reflectionStudio, 0.04);
+  reflectionStudio.dispose();
+  generator.dispose();
+  scene.environment = reflections.texture;
+  scene.environmentIntensity = 0.3;
+  const light = new PointLight("#fff1df", 2.8, 0, 0);
+  light.position.set(...sun.position);
+  const fill = new HemisphereLight("#d9eaff", "#394353", 0.16);
+  scene.add(system, ship, avatar, light, fill);
   const markers = new Group();
   scene.add(markers);
 
@@ -76,10 +67,15 @@ export function createExpeditionScene(host: HTMLElement, marker: HTMLElement, mi
   resize();
 
   function setEnvironment(inSpace: boolean) {
-    system.visible = sky.visible = inSpace;
-    shadow.visible = !inSpace;
+    system.visible = inSpace;
+    light.visible = inSpace;
+    fill.visible = inSpace;
     if (inSpace) {
-      scene.background = spaceColor;
+      scene.background = sky;
+      scene.backgroundIntensity = 0.31;
+      scene.backgroundRotation.set(0.22, 1.72, -0.32);
+      panorama?.dispose();
+      panorama = null;
       scene.fog = null;
       if (!terrain) {
         return;
@@ -92,13 +88,28 @@ export function createExpeditionScene(host: HTMLElement, marker: HTMLElement, mi
     if (terrain) {
       return;
     }
-    terrain = createSurface(mission.target.color);
+    const site = landingSiteId(mission.target.id);
+    const settings = landingSites[site];
+    terrain = createSurface(site);
     scene.add(terrain);
-    groundSky.set(mission.target.color).lerp(new Color("#dec9b7"), 0.48);
+    groundSky.set(settings.sky);
     fog.color.copy(groundSky);
-    fog.density = 0.008;
+    fog.density = settings.fog;
     scene.background = groundSky;
+    scene.backgroundRotation.set(0, 0, 0);
+    scene.backgroundIntensity = 1;
     scene.fog = fog;
+    if (site === "earth" || site === "mars") {
+      panorama = new TextureLoader().load(`/images/surface-sky/${site}.webp`, (texture) => {
+        if (panorama === texture) {
+          scene.background = texture;
+          return;
+        }
+      });
+      panorama.mapping = EquirectangularReflectionMapping;
+      panorama.colorSpace = SRGBColorSpace;
+      return;
+    }
   }
 
   function syncMarkers(inSpace: boolean) {
@@ -155,47 +166,51 @@ export function createExpeditionScene(host: HTMLElement, marker: HTMLElement, mi
     avatar.visible = onFoot;
     avatar.position.set(mission.astronaut.x, mission.astronaut.y, mission.astronaut.z);
     avatar.rotation.y = mission.yaw;
-    shadow.position.set(mission.ship.x, 0.12, mission.ship.z);
-    shadow.scale.set(2.2 + mission.ship.y * 0.05, 3.1 + mission.ship.y * 0.06, 1);
-    shadow.material.opacity = 0.42 / (1 + mission.ship.y * 0.09);
     const subject = onFoot ? avatar.position : ship.position;
-    const behind = (onFoot ? 5.7 : 10.8) / Math.min(1, Math.max(0.65, camera.aspect));
-    const elevation = onFoot ? 3.1 : inSpace ? 3.8 : 6.4;
+    const behind = (onFoot ? 4.4 : 12.5) / Math.min(1, Math.max(0.65, camera.aspect));
+    const elevation = onFoot ? 2.65 : inSpace ? 6.1 : 7.8;
     forward.set(-Math.sin(mission.yaw), 0, -Math.cos(mission.yaw));
     desired.copy(subject).addScaledVector(forward, -behind);
     desired.y += elevation;
     camera.position.lerp(desired, changed ? 1 : 1 - Math.exp(-dt * 9));
     look.copy(subject).addScaledVector(forward, onFoot ? 2.8 : 7);
-    look.y += onFoot ? 1.1 : 1.2;
+    look.y += onFoot ? 1.0 : 3.2;
     camera.lookAt(look);
-    sky.position.copy(camera.position);
     renderer.render(scene, camera);
 
     lastPhase = mission.phase;
     lastTarget = mission.target.id;
-    marker.hidden = !inSpace;
-    if (inSpace) {
-      projected.set(...mission.target.position);
-      projected.project(camera);
-      const limit = (v: number) => {
-        return Math.min(92, Math.max(8, v));
-      };
-      const sign = projected.z > 1 ? -1 : 1;
-      marker.style.left = limit(50 + projected.x * 50 * sign) + "%";
-      marker.style.top = limit(50 - projected.y * 50 * sign) + "%";
-      marker.textContent = mission.target.name + (sign === -1 ? " · 후방" : "");
+    marker.hidden = !inSpace && mission.phase !== "descent";
+    if (marker.hidden) {
       return;
     }
+    const destination = inSpace ? mission.target.position : [0, 0.25, 0] as const;
+    projected.set(...destination).project(camera);
+    const limit = (value: number) => {
+      return Math.min(92, Math.max(8, value));
+    };
+    const sign = projected.z > 1 ? -1 : 1;
+    marker.style.left = limit(50 + projected.x * 50 * sign) + "%";
+    marker.style.top = limit(50 - projected.y * 50 * sign) + "%";
+    const name = inSpace ? mission.target.name : "착륙 지점";
+    marker.textContent = name + (sign === -1 ? " · 후방" : "");
   }
 
+  const pending = new AbortController();
   return {
+    ready: loadExpeditionModels(ship, avatar, pending.signal),
     render,
     setRecords(next: readonly SurveyRecord[]) {
       records = next;
       markersDirty = true;
     },
     dispose() {
+      pending.abort();
       observer.disconnect();
+      sky.dispose();
+      panorama?.dispose();
+      panorama = null;
+      reflections.dispose();
       releaseScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();

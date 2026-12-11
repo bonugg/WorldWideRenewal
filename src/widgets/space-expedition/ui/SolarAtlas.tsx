@@ -34,7 +34,7 @@ export function SolarAtlas() {
   const orbit = planets.indexOf(planet) + 1;
   return (
     <main className="relative isolate h-svh overflow-auto bg-[#080e18] text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[url(/images/space.jpg)] bg-cover bg-center opacity-[.23]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[url(/images/sky/milky-way-eso0932a.webp)] bg-cover bg-center opacity-[.48]" />
       <div className="mx-auto flex min-h-full max-w-[96rem] flex-col px-5 sm:px-10 lg:px-16">
         <header className="flex min-h-16 shrink-0 items-center justify-between border-b border-solid border-white/15 sm:min-h-20">
           <span className="flex items-center gap-3 font-[Russo_One] text-xl tracking-[.09em]">
@@ -89,6 +89,9 @@ export function SolarAtlas() {
             </section>
           </div>
         )}
+        <footer className="pb-3 text-right text-xs text-white/65">
+          은하수 ESO/S. Brunier · 행성 Solar System Scope · <Link className="underline" href="/credits">영상 출처</Link>
+        </footer>
       </div>
     </main>
   );

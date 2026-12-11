@@ -1,4 +1,4 @@
-import { InstancedMesh, Mesh, Points, Sprite, Texture, type BufferGeometry, type Material, type Object3D } from "three";
+import { DirectionalLight, InstancedMesh, Mesh, Points, Sprite, Texture, type BufferGeometry, type Material, type Object3D } from "three";
 
 export function releaseScene(root: Object3D) {
   const geometries = new Set<BufferGeometry>();
@@ -12,6 +12,10 @@ export function releaseScene(root: Object3D) {
         object.dispose();
         return;
       }
+      return;
+    }
+    if (object instanceof DirectionalLight) {
+      object.dispose();
       return;
     }
     if (object instanceof Sprite) {
@@ -28,7 +32,18 @@ export function releaseScene(root: Object3D) {
     });
     material.dispose();
   }
-  for (const texture of textures) texture.dispose();
+  for (const texture of textures) {
+    texture.dispose();
+    const image: unknown = texture.source.data;
+    closeBitmap(image);
+  }
   for (const geometry of geometries) geometry.dispose();
   root.clear();
+}
+
+function closeBitmap(image: unknown) {
+  if (typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap) {
+    image.close();
+    return;
+  }
 }

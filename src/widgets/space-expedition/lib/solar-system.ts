@@ -1,59 +1,9 @@
 import {
-  AdditiveBlending, CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  AdditiveBlending, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
 } from "three";
 
 import { planets, sun, type Planet } from "@/entities/planet";
-
-function drawCraters(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = "#938c86";
-  ctx.fillRect(0, 0, 256, 128);
-  for (let index = 0; index < 220; index++) {
-    const x = (index * 97.3 + Math.sin(index) * 19 + 256) % 256;
-    const y = (index * 47.7 + Math.cos(index) * 13 + 128) % 128;
-    const radius = 0.5 + (index % 8) ** 2 * 0.09;
-    const crater = ctx.createRadialGradient(x - radius * 0.2, y, 0, x, y, radius);
-    crater.addColorStop(0, "#625e59");
-    crater.addColorStop(0.77, "#827970");
-    crater.addColorStop(0.87, "#b6aca1");
-    crater.addColorStop(1, "rgba(147,140,134,0)");
-    ctx.fillStyle = crater;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
-}
-
-function proceduralTexture(planet: Planet) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 128;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    return null;
-  }
-  const base = new Color(planet.color);
-  const shade = new Color();
-  for (let y = 0; y < canvas.height; y++) {
-    const t = y / canvas.height;
-    const band = Math.sin(t * 31 + Math.sin(t * 13)) * 0.11 + Math.sin(t * 139) * 0.045;
-    shade.copy(base).multiplyScalar(0.93 + band * (planet.id === "jupiter" ? 2.3 : 1));
-    ctx.fillStyle = shade.getStyle();
-    ctx.fillRect(0, y, 256, 1);
-  }
-  switch (planet.id) {
-    case "mercury":
-      drawCraters(ctx);
-      break;
-    case "jupiter":
-      ctx.fillStyle = "#bb7965";
-      ctx.beginPath();
-      ctx.ellipse(175, 79, 13, 4.5, -0.05, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-  }
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
 
 function sunlightGlow() {
   const canvas = document.createElement("canvas");
@@ -76,6 +26,21 @@ function sunlightGlow() {
   return sprite;
 }
 
+function mapRingTexture(geometry: RingGeometry, innerRadius: number, outerRadius: number) {
+  const positions = geometry.attributes.position;
+  const uvs = geometry.attributes.uv;
+  const radiusRange = outerRadius - innerRadius;
+
+  for (let index = 0; index < positions.count; index++) {
+    const x = positions.getX(index);
+    const y = positions.getY(index);
+    const radius = Math.hypot(x, y);
+    const angle = (Math.atan2(y, x) + Math.PI) / (Math.PI * 2);
+    uvs.setXY(index, (radius - innerRadius) / radiusRange, angle);
+  }
+  uvs.needsUpdate = true;
+}
+
 export function createPlanet(planet: Planet) {
   const sphere = new SphereGeometry(1, 56, 36);
   const loader = new TextureLoader();
@@ -85,24 +50,30 @@ export function createPlanet(planet: Planet) {
     return texture;
   };
 
-  const map = planet.texture ? load(planet.texture) : proceduralTexture(planet);
-  const body = new Mesh(sphere, new MeshStandardMaterial({ map, color: map ? 0xffffff : planet.color, roughness: 1 }));
+  const map = load(planet.texture);
+  const body = new Mesh(sphere, new MeshStandardMaterial({ map, roughness: 1, envMapIntensity: 0 }));
   switch (planet.id) {
     case "earth": {
-      const clouds = new Mesh(sphere, new MeshBasicMaterial({
-        alphaMap: load("clouds.jpg"), transparent: true, opacity: 0.35, depthWrite: false,
+      const clouds = new Mesh(sphere, new MeshStandardMaterial({
+        envMapIntensity: 0, roughness: 1, alphaMap: loader.load("/images/clouds.jpg"), transparent: true, opacity: 0.35, depthWrite: false,
       }));
       clouds.scale.setScalar(1.012);
       body.add(clouds);
       break;
     }
     case "saturn": {
-      for (const [inner, outer, color] of [[1.3, 1.57, 0xb5a583], [1.6, 1.95, 0xe2cfad], [2.0, 2.1, 0xbda78c]]) {
-        const ring = new Mesh(new RingGeometry(inner, outer, 96), new MeshBasicMaterial({
-          color, side: DoubleSide, transparent: true, opacity: 0.74,
+      if (planet.ringTexture) {
+        const innerRadius = 1.3;
+        const outerRadius = 2.1;
+        const ringGeometry = new RingGeometry(innerRadius, outerRadius, 128);
+        mapRingTexture(ringGeometry, innerRadius, outerRadius);
+        const ringTexture = load(planet.ringTexture);
+        const ring = new Mesh(ringGeometry, new MeshBasicMaterial({
+          map: ringTexture, side: DoubleSide, transparent: true, depthWrite: false,
         }));
         ring.rotation.set(1.16, 0.24, 0);
         body.add(ring);
+        return body;
       }
       break;
     }

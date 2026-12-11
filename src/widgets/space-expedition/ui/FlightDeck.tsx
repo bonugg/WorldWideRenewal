@@ -6,6 +6,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { find, map, pipe, toArray } from "@fxts/core";
 import { useState, type FormEvent, type PointerEvent } from "react";
 
+import { landingSiteId, landingSites } from "../model/landing-sites";
 import { planets, type Control, type Planet, type PlanetId, type SurveyRecord, type Telemetry } from "../model/mission";
 
 
@@ -172,7 +173,7 @@ export function FlightDeck({ state, onTarget, onAction, onControl, onRecord, onL
     <section className="pointer-events-none absolute inset-0 z-20 select-none text-white" aria-label="우주 원정 HUD">
       <header className="pointer-events-auto absolute top-3 left-3 right-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 desktop:top-5 desktop:left-5 desktop:right-5">
         <div className={`${glassPanel} w-fit px-3.5 py-3 desktop:px-4`}>
-          <p className={`${microLabel} m-0`}>우주 항행 · 기록</p>
+          <p className={`${microLabel} m-0`}>{state.phase === "flight" ? "은하수 전천 사진 · ESO/S. Brunier" : landingSites[landingSiteId(state.target)].title}</p>
           <div className="mt-1 flex items-baseline gap-2">
             <strong className="text-[1rem] font-medium tracking-[0.02em] text-accent desktop:text-[1.125rem]">{phaseLabels[state.phase]}</strong>
             <span className="text-[0.6875rem] text-white/66">{target?.name ?? "미지의 천체"}</span>
