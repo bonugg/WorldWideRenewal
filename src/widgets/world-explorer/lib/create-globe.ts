@@ -2,7 +2,7 @@ import {
   LoadingManager, MathUtils, PerspectiveCamera, Spherical, TextureLoader, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import type { Country } from "./countries";
+import type { Country } from "@/entities/country";
 import { createSpaceScene, earthCenter, marsCenter, sunCenter } from "./space-scene";
 
 export type SceneView = "home" | "login" | "signup";
@@ -50,20 +50,49 @@ export function createGlobe(host: HTMLElement, onStatus: (status: GlobeStatus) =
   let firstView = true;
 
   function requestFrame() {
-    if (!disposed && !frame && !document.hidden && !contextLost && ready) {
-      frame = requestAnimationFrame(draw);
+    if (disposed || frame || document.hidden || contextLost || !ready) {
+      return;
     }
+    frame = requestAnimationFrame(draw);
+  }
+  function updateRotation(time: number) {
+    if (motion.matches) {
+      return;
+    }
+    elapsed += lastTime ? (time - lastTime) / 1000 : 0;
+    space.rotate(elapsed);
   }
   function draw(time: number) {
     frame = 0;
     flight?.(time);
-    if (!motion.matches) {
-      elapsed += lastTime ? (time - lastTime) / 1000 : 0;
-      space.rotate(elapsed);
-    }
+    updateRotation(time);
     lastTime = time;
     renderer.render(space.scene, camera);
-    if (flight || !motion.matches) requestFrame();
+    if (!flight && motion.matches) {
+      return;
+    }
+    requestFrame();
+  }
+
+  function setCountryPin(view: SceneView, country: Country | null, end: Spherical) {
+    if (!country || view !== "home") {
+      return;
+    }
+    const lat = MathUtils.degToRad(country.lat);
+    const lng = MathUtils.degToRad(country.lng);
+    const normal = new Vector3(Math.cos(lat) * Math.cos(lng), Math.sin(lat), -Math.cos(lat) * Math.sin(lng));
+    space.pin.position.copy(normal).multiplyScalar(1.014);
+    space.pin.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), normal);
+    end.setFromVector3(normal).radius = 2.5;
+  }
+  function finishFlight(progress: number, minDistance: number, maxDistance: number) {
+    if (progress !== 1) {
+      return;
+    }
+    controls.minDistance = minDistance;
+    controls.maxDistance = maxDistance;
+    controls.enabled = true;
+    flight = null;
   }
 
   function setView(view: SceneView, country: Country | null) {
@@ -74,16 +103,11 @@ export function createGlobe(host: HTMLElement, onStatus: (status: GlobeStatus) =
     const initialHome = firstView && view === "home" && !country;
     firstView = false;
     space.pin.visible = view === "home" && country !== null;
-    if (country && view === "home") {
-      const lat = MathUtils.degToRad(country.lat);
-      const lng = MathUtils.degToRad(country.lng);
-      const normal = new Vector3(Math.cos(lat) * Math.cos(lng), Math.sin(lat), -Math.cos(lat) * Math.sin(lng));
-      space.pin.position.copy(normal).multiplyScalar(1.014);
-      space.pin.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), normal);
-      end.setFromVector3(normal).radius = 2.5;
-    }
+    setCountryPin(view, country, end);
 
-    if (initialHome) return;
+    if (initialHome) {
+      return;
+    }
     // Interpolate the look-at point and orbit separately so a flight never crosses its own target.
     const arc = Math.atan2(Math.sin(end.theta - start.theta), Math.cos(end.theta - start.theta));
     const startedAt = performance.now();
@@ -102,12 +126,7 @@ export function createGlobe(host: HTMLElement, onStatus: (status: GlobeStatus) =
         MathUtils.lerp(start.phi, end.phi, t),
         start.theta + arc * t,
       ).add(controls.target);
-      if (p === 1) {
-        controls.minDistance = minDistance;
-        controls.maxDistance = maxDistance;
-        controls.enabled = true;
-        flight = null;
-      }
+      finishFlight(p, minDistance, maxDistance);
       controls.update();
     };
     requestFrame();
@@ -115,7 +134,9 @@ export function createGlobe(host: HTMLElement, onStatus: (status: GlobeStatus) =
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = host;
-    if (!width || !height) return;
+    if (!width || !height) {
+      return;
+    }
     camera.aspect = width / height;
     // On portrait screens preserve the original horizontal fit of the globe.
     camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(37.5)) / Math.min(camera.aspect, 1)));
@@ -129,8 +150,11 @@ export function createGlobe(host: HTMLElement, onStatus: (status: GlobeStatus) =
     lastTime = 0;
   }
   function onVisibility() {
-    if (document.hidden) suspend();
-    else requestFrame();
+    if (document.hidden) {
+      suspend();
+      return;
+    }
+    requestFrame();
   }
   function onContextLost() {
     contextLost = true;
@@ -139,15 +163,18 @@ export function createGlobe(host: HTMLElement, onStatus: (status: GlobeStatus) =
   }
   function onContextRestored() {
     contextLost = false;
-    if (ready) {
-      onStatus("ready");
-      requestFrame();
+    if (!ready) {
+      return;
     }
+    onStatus("ready");
+    requestFrame();
   }
 
   manager.onError = () => { failed = true; };
   manager.onLoad = () => {
-    if (disposed) return;
+    if (disposed) {
+      return;
+    }
     ready = !failed;
     onStatus(ready && !contextLost ? "ready" : "fallback");
     requestFrame();

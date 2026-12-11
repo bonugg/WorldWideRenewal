@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import { WorldWideTheme } from "@/shared/theme";
 import "./fonts.css";
 import "./globals.css";
 
@@ -9,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
-      <body>{children}</body>
+    <html lang="ko" data-theme="dark" data-astryx-theme="worldwide">
+      <body><WorldWideTheme>{children}</WorldWideTheme></body>
     </html>
   );
 }

@@ -1,6 +1,6 @@
 # FSD-Lite 폴더와 파일 구조
 
-이 저장소에서는 Next.js App Router가 라우팅과 페이지 조합을 맡는다. FSD의 레이어 중 실제 책임이 생긴 레이어만 사용한다. 다음은 리팩토링할 때의 **목표 배치 예시**다. 현재 파일 위치는 [프로젝트 README](../../README.md)에 있다.
+이 저장소에서는 Next.js App Router가 라우팅과 페이지 조합을 맡는다. FSD의 레이어 중 실제 책임이 생긴 레이어만 사용한다. 다음은 이 프로젝트의 배치 기준이다. 현재 파일 위치는 [프로젝트 README](../../README.md)에 있다.
 
 ```text
 src/
@@ -26,11 +26,11 @@ src/
 
 ## 파일을 어디에 둘까
 
-| 현재 코드에서 분리할 책임 | 목표 위치 |
+| 마이그레이션 전 파일의 책임 | 현재 위치 |
 | --- | --- |
 | 홈 라우트의 진입점 | `app/page.tsx`에서 `WorldExplorer` 조합 |
 | `Explorer.tsx`의 메뉴와 카메라 전환 연결 | `widgets/world-explorer` |
-| `Globe.tsx`, `create-globe.ts`, `space-scene.ts`의 렌더링과 자원 해제 | 같은 위젯의 `ui/`와 `lib/` |
+| `Globe.tsx`, `create-globe.ts`, `space-scene.ts`의 렌더링과 자원 해제 | `widgets/world-explorer/ui/`와 `lib/` |
 | `AccountPanel.tsx`의 폼과 입력 검증 | `features/account-form/ui/`와 `model/` |
 | `countries.ts`의 국가 타입과 목록 | `entities/country/model/` |
 

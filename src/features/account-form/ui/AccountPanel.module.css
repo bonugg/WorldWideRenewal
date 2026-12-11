@@ -1,0 +1,268 @@
+.panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: min(500px, 100%);
+  height: 100%;
+  min-height: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: clamp(18px, 4vh, 42px) 0;
+  background: rgba(24, 24, 31, 0.5);
+  color: #fff;
+  overscroll-behavior: contain;
+  animation: accountPanelIn 0.3s ease-out 0.85s both;
+}
+
+@keyframes accountPanelIn {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.surface {
+  width: 100%;
+  margin-block: auto;
+}
+
+.loginSurface {
+  width: 75%;
+}
+
+.signupSurface {
+  width: 90%;
+}
+
+.brandRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.loginBrand,
+.signupBrand {
+  display: block;
+  height: 35px;
+  object-fit: fill;
+}
+
+.loginBrand {
+  width: 45%;
+  min-width: 130px;
+  max-width: 250px;
+  margin-bottom: 70px;
+}
+
+.signupBrand {
+  width: 50%;
+  min-width: 170px;
+  max-width: 330px;
+  margin-bottom: 40px;
+}
+
+.loginForm,
+.signupForm {
+  width: 100%;
+}
+
+.loginFieldRow {
+  display: flex;
+  width: 90%;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 0 10px 25px;
+}
+
+.formField {
+  width: 100%;
+}
+
+.fieldIcon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.rememberRow {
+  display: flex;
+  width: 90%;
+  min-height: 36px;
+  align-items: center;
+  margin: 0 auto;
+  padding-left: 30px;
+}
+
+.rememberControl {
+  width: 100%;
+}
+
+.loginSubmitRow {
+  display: flex;
+  width: 98%;
+  min-height: 60px;
+  align-items: center;
+  justify-content: center;
+  margin: 5px auto 0;
+  padding: 0 33px;
+}
+
+.divider {
+  display: flex;
+  width: 82%;
+  height: 1px;
+  align-items: center;
+  justify-content: center;
+  margin: 30px auto 0;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.dividerText {
+  display: flex;
+  width: 16%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background-surface);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+}
+
+.oauthRow {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 30px;
+  padding: 0 33px;
+}
+
+.googleIcon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.apiNote,
+.localNotice,
+.feedback {
+  width: 90%;
+  margin: 12px auto 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.apiNote {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.localNotice {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.feedback {
+  color: #ffb3b3;
+}
+
+.signupField {
+  position: relative;
+  width: 90%;
+  margin: 0 auto;
+  padding: 0 10px 42px;
+}
+
+.inputActionGroup {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.actionInput {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.countryControl {
+  width: 100%;
+}
+
+.signupSubmitRow {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    width: min(500px, 100%);
+  }
+}
+
+@media (max-height: 680px) {
+  .panel {
+    padding-block: 20px;
+  }
+
+  .loginBrand {
+    margin-bottom: 32px;
+  }
+
+  .signupBrand {
+    margin-bottom: 24px;
+  }
+
+  .signupField {
+    padding-bottom: 36px;
+  }
+}
+
+@media (max-width: 420px) {
+  .loginFieldRow,
+  .rememberRow,
+  .signupField,
+  .apiNote,
+  .localNotice,
+  .feedback {
+    width: 100%;
+  }
+
+  .loginFieldRow,
+  .signupField {
+    padding-inline: 4px;
+  }
+
+  .rememberRow {
+    padding-left: 10px;
+  }
+
+  .loginSubmitRow,
+  .oauthRow,
+  .signupSubmitRow {
+    padding-inline: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

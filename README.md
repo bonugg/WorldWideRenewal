@@ -26,7 +26,7 @@ npm run dev
 
 ## 개발 규칙
 
-아래 문서는 이후 구현과 리팩토링의 기준이다. FxTS와 Astryx는 각각 첫 로직·UI 적용 단계에서 도입한다.
+데이터 조회와 변환에는 FxTS를 사용하며, 폼과 메뉴에는 Astryx 공통 테마를 적용합니다.
 
 - [FSD-Lite 폴더와 파일 구조](docs/convention/fsd.md)
 - [컴포넌트 배치와 공통화 기준](docs/convention/components.md)
@@ -38,13 +38,15 @@ npm run dev
 | 경로 | 역할 |
 | --- | --- |
 | `src/app` | 홈과 404 라우트, 레이아웃과 전역 스타일 |
-| `src/components/Explorer.tsx` | 사이드바, 화면 전환과 국가 탐색 |
-| `src/components/AccountPanel.tsx` | 로컬 로그인·가입 입력 화면 |
-| `src/components/Globe.tsx` | 지구본 초기화와 2D 대체 화면 |
-| `src/lib/create-globe.ts` | 카메라 전환, 궤도 조작과 렌더링 |
-| `src/lib/space-scene.ts` | 원본 좌표에 배치한 천체, 광원, 별과 배경 |
-| `src/lib/countries.ts` | 국가와 도시의 정적 데이터 |
+| `src/widgets/world-explorer` | 사이드바, 카메라 전환, Three.js 장면과 2D 대체 화면 |
+| `src/features/account-form` | 로그인·가입 입력, 순수 검증 함수, 아이디 기억 |
+| `src/features/explore-country` | 국가 선택 및 도시 좌표 표시 |
+| `src/entities/country` | 국가 타입, 정적 목록, 코드 조회 |
+| `src/shared/ui/option-select` | 두 기능에서 사용하는 단일 선택 입력과 초기화 처리 |
+| `src/shared/theme` | Astryx 테마 원본과 앱 공통 테마 컴포넌트 |
 | `public/images` | 원본 로고와 폼 이미지, 해상도를 조정한 우주·천체 텍스처 |
+
+테마를 변경할 때는 `src/shared/theme/worldwide.ts`를 수정하고 `npm run theme:build`를 실행해 `built/`의 생성물도 함께 반영합니다.
 
 ## 검증 및 프로덕션 실행
 

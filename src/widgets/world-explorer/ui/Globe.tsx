@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Country } from "@/lib/countries";
-import { createGlobe, type SceneView } from "@/lib/create-globe";
+import type { Country } from "@/entities/country";
+import { createGlobe, type SceneView } from "../lib/create-globe";
 import styles from "./Globe.module.css";
 
 type Props = { view: SceneView; country: Country | null; revision: number };
@@ -15,7 +15,9 @@ export default function Globe({ view, country, revision }: Props) {
     view === "login" ? "화성" : "태양";
 
   useEffect(() => {
-    if (!container.current) return;
+    if (!container.current) {
+      return;
+    }
     globe.current = createGlobe(container.current, setStatus);
     return () => {
       globe.current?.dispose();

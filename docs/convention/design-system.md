@@ -13,11 +13,11 @@
 
 폼을 옮길 때는 `Button`, `TextInput`, `CheckboxInput`, `Selector`, `Field`를 먼저 확인한다. 화면별 CSS에서 Astryx 내부 선택자를 덮거나 컴포넌트마다 같은 색상 값을 복사하지 않는다. 테마 변경은 로그인·가입 양쪽에서 확인한다. 특히 비활성 버튼과 키보드 포커스는 원래의 동작과 식별성을 유지해야 한다.
 
-## 첫 UI 적용 시
+## 이 저장소에서 테마 변경하기
 
-1. 프로젝트의 npm으로 `@astryxdesign/core`, `@stylexjs/stylex`, 기반 테마와 CLI를 준비한다. Astryx 패키지는 서로 호환되는 동일 릴리스를 사용한다.
-2. 기반 테마를 확장하는 `defineTheme` 정의를 `src/shared/theme/`에 둔다. 테마를 빌드·등록하고 설치한 버전이 안내하는 스타일시트를 루트에서 불러온다.
-3. `app/layout.tsx`에서 공통 `Theme`을 한 번 연결한다. 클라이언트 경계가 필요하면 테마를 연결하는 컴포넌트에만 둔다. 이미지와 폰트는 로컬 자산을 사용한다.
-4. 한 사용처를 옮겨 기존 화면과 대조한 뒤 같은 역할의 컴포넌트에 적용한다. 버튼의 비활성 여부와 폼 제출 차단은 기능 코드가 계속 담당한다.
+1. `src/shared/theme/worldwide.ts`의 `defineTheme`에서 시맨틱 토큰이나 컴포넌트 변형을 수정한다. 예를 들어 사이드바 메뉴는 `Button`의 `navigation` 변형을 사용한다.
+2. `npm run theme:build`로 생성한 `built/`의 스타일시트와 타입을 원본과 함께 반영한다. `npm run theme:build -- --check`로 생성물이 최신인지 확인할 수 있다.
+3. `app/layout.tsx`가 로컬 폰트, Astryx 기본 스타일, `WorldWideTheme`을 한 번 연결한다. 화면 및 기능에서는 별도 테마 공급자를 추가하지 않는다.
+4. 로그인·가입 화면에서 기본, 포커스, 오류, 비활성 상태를 확인한다. 입력 처리와 제출 차단은 기능 코드가 담당한다.
 
-설치 버전에 맞는 세부 명령과 테마 설정은 프로젝트 CLI의 `npx astryx docs getting-started`, `npx astryx docs use-a-theme`, `npx astryx docs author-a-theme`에서 확인한다.
+설치된 릴리스의 세부 설정은 `npx astryx docs use-a-theme`과 `npx astryx docs author-a-theme`에서 확인한다.

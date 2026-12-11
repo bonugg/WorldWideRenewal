@@ -10,15 +10,21 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "theme:build": "astryx theme build src/shared/theme/worldwide.ts --out src/shared/theme/built/worldwide.css"
   },
   "dependencies": {
+    "@astryxdesign/core": "0.7.22",
+    "@astryxdesign/theme-neutral": "0.7.22",
+    "@fxts/core": "2.0.1",
+    "@stylexjs/stylex": "0.19.2",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.22",
     "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

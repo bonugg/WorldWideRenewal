@@ -1,7 +1,7 @@
 import {
   AdditiveBlending, AmbientLight, BackSide, BufferGeometry, Color, DirectionalLight,
   DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, MeshPhongMaterial,
-  Points, PointsMaterial, RingGeometry, Scene, ShaderMaterial, SphereGeometry,
+  NoColorSpace, Points, PointsMaterial, RingGeometry, Scene, ShaderMaterial, SphereGeometry,
   SRGBColorSpace, TextureLoader, Vector3, type Material, type Texture,
 } from "three";
 
@@ -37,7 +37,7 @@ export function createSpaceScene(loader: TextureLoader) {
   const textures: Texture[] = [];
   function texture(file: string, color = true) {
     const map = loader.load("/images/" + file);
-    if (color) map.colorSpace = SRGBColorSpace;
+    map.colorSpace = color ? SRGBColorSpace : NoColorSpace;
     textures.push(map);
     return map;
   }
@@ -126,10 +126,11 @@ export function createSpaceScene(loader: TextureLoader) {
       const geometries = new Set<BufferGeometry>();
       const materials = new Set<Material>();
       scene.traverse((object) => {
-        if (object instanceof Mesh || object instanceof Points) {
-          geometries.add(object.geometry);
-          for (const material of [object.material].flat()) materials.add(material);
+        if (!(object instanceof Mesh || object instanceof Points)) {
+          return;
         }
+        geometries.add(object.geometry);
+        for (const material of [object.material].flat()) materials.add(material);
       });
       for (const geometry of geometries) geometry.dispose();
       for (const material of materials) material.dispose();

@@ -1,0 +1,290 @@
+.explorer {
+  --explorer-sidebar-width: 300px;
+  position: relative;
+  display: flex;
+  width: 100vw;
+  height: 100svh;
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #000;
+}
+
+/* Original 300px dark navigation rail. */
+.explorer-sidebar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex: 0 0 var(--explorer-sidebar-width);
+  flex-direction: column;
+  width: var(--explorer-sidebar-width);
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-background-surface);
+  box-shadow: 4px 2px 5px -2px rgba(45, 45, 47, 0.5);
+  transition: transform 0.35s ease-in-out, box-shadow 0.35s ease-in-out;
+}
+
+.explorer-logo-box {
+  display: flex;
+  flex: 0 0 101px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1px;
+  padding: 20px 25px;
+  border-top: 1px solid var(--color-border);
+  background: #121418;
+  box-shadow: 0 4px 4px -4px #000;
+}
+
+.explorer-logo-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+}
+
+.explorer-logo-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.explorer-sidebar-controls {
+  position: absolute;
+  top: 101px;
+  right: 2px;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  width: 64px;
+}
+
+.explorer-sidebar-hover-icon {
+  position: relative;
+  width: 23px;
+  height: 12px;
+  margin: 20px 15px 15px;
+  transition: transform 0.5s ease-in-out;
+}
+
+.explorer-sidebar-hover-icon span {
+  position: absolute;
+  right: 0;
+  width: 23px;
+  height: 2px;
+  background: #fff;
+  transition: transform 0.25s ease-in-out, top 0.25s ease-in-out, opacity 0.25s ease-in-out;
+}
+
+.explorer-sidebar-hover-icon span:nth-child(1) {
+  top: 0;
+}
+
+.explorer-sidebar-hover-icon span:nth-child(2) {
+  top: 5px;
+}
+
+.explorer-sidebar-hover-icon span:nth-child(3) {
+  top: 10px;
+}
+
+.explorer-sidebar:hover .explorer-sidebar-hover-icon {
+  transform: translateX(-218px);
+}
+
+.explorer-sidebar:hover .explorer-sidebar-hover-icon span:nth-child(1) {
+  top: 5px;
+  transform: rotate(45deg);
+}
+
+.explorer-sidebar:hover .explorer-sidebar-hover-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.explorer-sidebar:hover .explorer-sidebar-hover-icon span:nth-child(3) {
+  top: 5px;
+  transform: rotate(-45deg);
+}
+
+.explorer-sidebar-toggle {
+  position: relative;
+  display: none;
+  width: 52px;
+  height: 48px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.explorer-sidebar-toggle span {
+  position: absolute;
+  right: 15px;
+  width: 23px;
+  height: 2px;
+  background: #fff;
+  transition: transform 0.25s ease-in-out, top 0.25s ease-in-out, opacity 0.25s ease-in-out;
+}
+
+.explorer-sidebar-toggle span:nth-child(1) {
+  top: 15px;
+}
+
+.explorer-sidebar-toggle span:nth-child(2) {
+  top: 23px;
+}
+
+.explorer-sidebar-toggle span:nth-child(3) {
+  top: 31px;
+}
+
+.explorer-sidebar-toggle:hover span:nth-child(1) {
+  top: 23px;
+  transform: rotate(45deg);
+}
+
+.explorer-sidebar-toggle:hover span:nth-child(2) {
+  opacity: 0;
+}
+
+.explorer-sidebar-toggle:hover span:nth-child(3) {
+  top: 23px;
+  transform: rotate(-45deg);
+}
+
+.explorer-navigation {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 58px;
+  gap: 5px;
+  padding: 0;
+}
+
+.explorer-menu-initial {
+  color: var(--color-accent);
+}
+
+.explorer-sidebar-footer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+}
+
+.explorer-copyright {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 50px;
+  padding-top: 11px;
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 10px;
+}
+
+.explorer-scene {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.explorer-globe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.explorer-globe-canvas > div {
+  width: 100%;
+  height: 100%;
+}
+
+.explorer-globe-loading {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .explorer-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    transform: translateX(0);
+  }
+
+  .explorer-sidebar--open {
+    overflow-y: auto;
+  }
+
+  .explorer-sidebar--closed {
+    transform: translateX(calc(-1 * (var(--explorer-sidebar-width) - 58px)));
+    box-shadow: none;
+  }
+
+  .explorer-sidebar--closed .explorer-logo-box,
+  .explorer-sidebar--closed .explorer-navigation,
+  .explorer-sidebar--closed .explorer-sidebar-footer {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .explorer-sidebar--closed .explorer-sidebar-controls {
+    top: 12px;
+    right: 1px;
+  }
+
+  .explorer-sidebar-hover-icon {
+    display: none;
+  }
+
+  .explorer-sidebar-toggle {
+    display: block;
+  }
+
+  .explorer-sidebar--open .explorer-sidebar-toggle--open span:nth-child(1),
+  .explorer-sidebar--open .explorer-sidebar-toggle--open span:nth-child(3) {
+    top: 23px;
+  }
+
+  .explorer-sidebar--open .explorer-sidebar-toggle--open span:nth-child(1) {
+    transform: rotate(45deg);
+  }
+
+  .explorer-sidebar--open .explorer-sidebar-toggle--open span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .explorer-sidebar--open .explorer-sidebar-toggle--open span:nth-child(3) {
+    transform: rotate(-45deg);
+  }
+
+  .explorer-scene {
+    width: 100%;
+    margin-left: 58px;
+  }
+}
+
+@media (max-width: 390px) {
+  .explorer {
+    --explorer-sidebar-width: calc(100vw - 20px);
+  }
+
+
+}

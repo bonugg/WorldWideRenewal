@@ -1,5 +1,5 @@
-import Explorer from "@/components/Explorer";
+import { WorldExplorer } from "@/widgets/world-explorer";
 
 export default function Home() {
-  return <Explorer />;
+  return <WorldExplorer />;
 }
