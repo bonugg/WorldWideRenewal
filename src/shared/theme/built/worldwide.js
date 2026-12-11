@@ -114,12 +114,12 @@ export const worldwideTheme = {
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
-    "--color-background-surface": "#0b0b0e",
-    "--color-background-body": "#000000",
-    "--color-background-card": "#18181f",
-    "--color-background-popover": "#18181f",
-    "--color-background-muted": "#121418",
-    "--color-accent": "#ffbd1f",
+    "--color-background-surface": "#101824",
+    "--color-background-body": "#080e18",
+    "--color-background-card": "#1b2634",
+    "--color-background-popover": "#1b2634",
+    "--color-background-muted": "#131d2b",
+    "--color-accent": "#efb169",
     "--color-accent-muted": "light-dark(#d4d4d4, #474747)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
@@ -128,10 +128,10 @@ export const worldwideTheme = {
     "--color-text-primary": "#ffffff",
     "--color-text-secondary": "#b7b7bc",
     "--color-text-disabled": "#85858d",
-    "--color-text-accent": "#ffbd1f",
+    "--color-text-accent": "#efb169",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
-    "--color-on-accent": "#0b0b0e",
+    "--color-on-accent": "#101824",
     "--color-on-success": "light-dark(#ffffff, #111111)",
     "--color-on-error": "light-dark(#ffffff, #111111)",
     "--color-on-warning": "#111111",
@@ -156,7 +156,7 @@ export const worldwideTheme = {
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
-    "--color-border": "#222526",
+    "--color-border": "#344457",
     "--color-border-emphasized": "light-dark(#d4d4d4, #525252)",
     "--color-border-control": "#54545e",
     "--color-skeleton": "light-dark(#d4d4d4, #525252)",
@@ -217,7 +217,7 @@ export const worldwideTheme = {
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
-    "--focus-outline-color": "#ffbd1f"
+    "--focus-outline-color": "#efb169"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -352,19 +352,6 @@ export const worldwideTheme = {
       },
       "size:lg": {
         "minHeight": "3.125rem"
-      },
-      "variant:navigation": {
-        "fontFamily": "Orbit, sans-serif",
-        "backgroundColor": "transparent",
-        "color": "var(--color-text-primary)",
-        "justifyContent": "flex-start",
-        "width": "100%",
-        "height": "3.125rem",
-        "paddingInline": "1.875rem",
-        "borderTop": "1px solid var(--color-border)",
-        "borderRadius": "0",
-        "fontSize": "0.8125rem",
-        "fontWeight": "400"
       }
     },
     "badge": {

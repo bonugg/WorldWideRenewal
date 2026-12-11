@@ -9,8 +9,8 @@ import "./globals.css";
 const viewport = "m-0 min-h-full w-full min-w-80 bg-black";
 
 export const metadata: Metadata = {
-  title: "World Wide Chat",
-  description: "World Wide Chat의 지구, 화성, 태양과 고리 행성을 둘러보세요.",
+  title: "Sol Atlas · 태양계 항해 지도",
+  description: "직접 비행하고 착륙하며 여덟 행성을 탐험하는 3D 태양계 항해 지도.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

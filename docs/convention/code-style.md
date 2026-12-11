@@ -14,21 +14,21 @@
 
 `@fxts/core`는 런타임 의존성으로 설치되어 있다. 조회·필터링·변환은 FxTS의 `find`, `filter`, `map` 등으로 작성하고, 여러 변환은 `pipe`로 입력부터 결과까지 읽히도록 연결한다. 입력 컬렉션을 변경하지 않고 결과를 반환한다. 지연 평가 결과는 배열이 필요한 경계에서만 `toArray`로 구체화한다. [FxTS 공식 저장소](https://github.com/marpple/FxTS)
 
-예를 들어 국가는 정적 목록에서 찾고, 빈 코드와 미등록 코드는 모두 현재 앱의 미선택 값인 `null`로 돌려준다.
+예를 들어 URL에서 받은 목적지 ID를 정적 행성 목록에서 확인할 수 있다.
 
 ```ts
 import { find } from "@fxts/core";
 
-import { countries, type Country } from "./countries";
+import { planets, type Planet } from "./planets";
 
-export function findCountryByCode(code: string): Country | null {
-  if (code === "") {
+export function findPlanetById(id: string): Planet | null {
+  if (id === "") {
     return null;
   }
 
-  const match = find((country) => {
-    return country.code === code;
-  }, countries);
+  const match = find((planet) => {
+    return planet.id === id;
+  }, planets);
 
   return match ?? null;
 }
@@ -49,9 +49,9 @@ export function findCountryByCode(code: string): Country | null {
 3. 프로젝트 내부 모듈과 타입
 4. 스타일과 정적 에셋. 외부 라이브러리 CSS를 먼저 두고 로컬 스타일, 이미지, SVG 등을 이어 둔다. 스타일시트 간에는 의도한 적용 순서를 보존한다.
 
-타입만 가져올 때는 `import type`, 같은 모듈의 값과 타입을 함께 가져올 때는 `import { countries, type Country }`처럼 타입 이름 앞에 `type`을 붙인다. 타입도 출처에 맞는 그룹에 둔다.
+타입만 가져올 때는 `import type`, 같은 모듈의 값과 타입을 함께 가져올 때는 `import { planets, type Planet }`처럼 타입 이름 앞에 `type`을 붙인다. 타입도 출처에 맞는 그룹에 둔다.
 
-내부 모듈의 기본 경로는 `@/`다. FSD-Lite에서 같은 슬라이스의 컴포넌트·모델·스타일을 참조할 때는 `./` 또는 `../`를 사용한다. 슬라이스 경계를 넘을 때는 의존 방향을 확인하고 `@/entities/country`처럼 대상의 공개 진입점(`index.ts`)을 통해 가져온다. 다른 슬라이스의 내부 파일을 직접 참조하지 않는다. [FSD-Lite 의존 방향](./fsd.md)
+내부 모듈의 기본 경로는 `@/`다. FSD-Lite에서 같은 슬라이스의 컴포넌트·모델·스타일을 참조할 때는 `./` 또는 `../`를 사용한다. 슬라이스 경계를 넘을 때는 의존 방향을 확인하고 `@/entities/planet`처럼 대상의 공개 진입점(`index.ts`)을 통해 가져온다. 다른 슬라이스의 내부 파일을 직접 참조하지 않는다. [FSD-Lite 의존 방향](./fsd.md)
 
 ### 동적 임포트
 
@@ -70,7 +70,7 @@ export function findCountryByCode(code: string): Country | null {
 5. effect
 6. 이벤트 핸들러와 mutation 실행 함수
 
-역할이 직접 연결된 선언은 붙여 쓴다. 예를 들어 국가 목록을 반환하는 훅과 그 결과에서 계산한 선택지는 같은 그룹에 둘 수 있다. 책임이 바뀌는 지점에만 빈 줄을 하나 둔다.
+역할이 직접 연결된 선언은 붙여 쓴다. 예를 들어 행성 목록을 반환하는 훅과 그 결과에서 계산한 선택지는 같은 그룹에 둘 수 있다. 책임이 바뀌는 지점에만 빈 줄을 하나 둔다.
 
 ## CSS 단위와 반응형 스타일
 
@@ -80,6 +80,6 @@ export function findCountryByCode(code: string): Country | null {
 
 ## UI와 부수 효과의 경계
 
-폼 검증과 다음 상태 계산은 기능의 `model/`에 둔다. React 이벤트에서 계산 결과를 받아 상태를 반영하고, 브라우저 저장소 접근은 아이디 기억 기능에 모은다. WebGL 렌더링·카메라 갱신·자원 해제는 장면 모듈이 담당한다. 이런 효과를 컬렉션 변환 콜백 안에 숨기지 않는다.
+폼 검증과 다음 상태 계산은 기능의 `model/`에 둔다. React 이벤트에서 계산 결과를 받아 상태를 반영하고, 브라우저 저장소 접근은 탐사 일지 기능에 모은다. WebGL 렌더링·카메라 갱신·자원 해제는 장면 모듈이 담당한다. 이런 효과를 컬렉션 변환 콜백 안에 숨기지 않는다.
 
 기존 코드를 옮길 때는 빈 값, 미등록 코드, 저장소 접근 실패처럼 이미 지원하던 경우의 결과까지 보존한다. 코드 변경은 관련 동작을 확인하고 `npm run typecheck`와 `npm run lint`로 검증한다. ESLint는 TypeScript 소스의 중괄호, 블록 끝의 반환문, `else if` 사용 여부도 검사한다.

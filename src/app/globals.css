@@ -4,10 +4,7 @@
 
 @source "../**/*.{ts,tsx}";
 
-@custom-variant compact-up (@media (width > 24.375rem));
-@custom-variant form-wide (@media (width > 26.25rem));
 @custom-variant desktop (@media (width > 45rem));
-@custom-variant short-screen (@media (height <= 42.5rem));
 
 @theme inline {
   --color-surface: var(--color-background-surface);
@@ -18,23 +15,6 @@
 
 @utility text-accent {
   color: var(--color-text-accent);
-}
-
-@theme {
-  --animate-account-panel: account-panel-in 0.3s ease-out 0.85s both;
-
-  @keyframes account-panel-in {
-    from {
-      visibility: hidden;
-      opacity: 0;
-      transform: translateX(-0.75rem);
-    }
-    to {
-      visibility: visible;
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
 }
 
 @layer app-base {

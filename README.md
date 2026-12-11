@@ -1,6 +1,6 @@
-# WorldWideRenewal
+# Sol Atlas
 
-WorldChatProjectReact의 비로그인 홈 화면을 Next.js App Router와 TypeScript로 옮긴 로컬 실행용 프로젝트입니다. 원본 로고와 텍스처로 왼쪽 사이드바, 오른쪽 3D 우주 장면과 계정 입력 패널을 구성합니다.
+태양계의 여덟 행성을 탐험하는 로컬 3D 비행 게임입니다. 항해 지도에서 목적지를 고르고 직접 우주선을 조종합니다. 수성·금성·지구·화성에서는 착륙과 도보 탐사를, 목성·토성·천왕성·해왕성에서는 근접 관측을 할 수 있습니다.
 
 ## 로컬 실행
 
@@ -13,49 +13,42 @@ npm ci
 npm run dev
 ```
 
-터미널에 표시된 로컬 주소를 엽니다. 기본 주소는 `http://127.0.0.1:3000`입니다. 의존성 설치 후에는 별도 백엔드, 인터넷 연결, 환경 변수 또는 API 키 없이 화면을 사용할 수 있습니다. 이미지도 로컬 파일에서 읽습니다.
+기본 주소는 `http://127.0.0.1:3000`입니다. 의존성을 설치한 뒤에는 인터넷 연결이나 API 키 없이 실행할 수 있습니다. 비행 장면에는 WebGL 2를 지원하는 브라우저가 필요합니다.
 
-## 화면과 조작
+## 첫 화성 탐험
 
-- **Home** 또는 로고를 누르면 지구로 돌아갑니다. 장면을 드래그해 회전하고 휠이나 두 손가락으로 확대·축소할 수 있습니다.
-- **Login**은 화성, **SignUp**은 태양으로 이동하며 원본의 계정 입력 패널을 표시합니다. 입력은 브라우저에서 처리합니다. Remember Account를 선택하면 아이디만 이 기기에 저장하며, 체크를 해제하면 삭제합니다. 로그인·가입 제출, 중복 확인, Google OAuth는 비활성화되어 있습니다.
-- 처음 열었을 때는 원본의 Home 복귀 시점을 사용합니다. 지구를 중심으로 위쪽에 화성과 태양, 아래쪽에 고리 행성이 보입니다. 같은 장면에 소행성 네 개와 별도 배치되어 있습니다.
-- 사이드바의 국가 탐색에서 9개 국가 중 하나를 선택하면 해당 도시로 이동합니다. WebGL을 사용할 수 없는 환경에서는 2D 지도에 도시를 표시합니다.
+1. 항해 지도에서 화성을 선택하고 **탐험 시작**을 누릅니다. 출발할 때 기수는 선택한 행성을 향합니다.
+2. **W**를 눌러 접근합니다. **Shift**를 함께 누르면 가속합니다. 표면까지 거리가 15km 이내일 때 **E**로 착륙 절차를 시작합니다.
+3. 정면의 착륙장 중앙으로 전진하고 **F**로 하강합니다. 중앙에서 7m 이내, 고도 1.2m 이하에서 이동 키를 놓아 감속하고 **착륙** 버튼이 나타나면 **E**를 누릅니다.
+4. **E**로 선외 활동을 시작합니다. 지표를 걸으며 **현장 기록**에서 장소에 이름을 붙이면 해당 위치에 깃발이 생깁니다. 우주선에서 5m 이내로 돌아와 **E**로 탑승한 뒤 **이륙**을 선택합니다.
 
-친구·프로필 관리, 실시간 채팅·번역·파일 전송, 음성·영상 통화 등 백엔드가 필요한 기능은 포함하지 않습니다.
+| 조작 | 기능 |
+| --- | --- |
+| W / S 또는 ↑ / ↓ | 전진·후진 |
+| A / D 또는 ← / → | 좌우 선회 |
+| R / F | 상승·하강 |
+| Shift | 우주 비행 가속 또는 도보 달리기 |
+| E | 접근·착륙·관측·하선·재탑승 중 현재 가능한 행동 |
+| 목적지 선택기 | 비행 중 새 목적지로 기수 정렬 |
 
-## 개발 규칙
+터치 기기에서는 화면 조종 버튼을 길게 누릅니다. 탐사 일지는 이 브라우저에 최근 100건까지 보관하며, 항해 지도에서 다시 열 수 있습니다. 행성 크기와 거리는 플레이 시간에 맞춰 축소했고, 암석 행성의 착륙장은 절차적으로 만든 지형을 사용합니다.
 
-데이터 조회와 변환에는 FxTS를 사용하며, 폼과 메뉴에는 Astryx 공통 테마를 적용합니다. 화면 배치와 반응형 스타일에는 Tailwind CSS v4를 사용합니다.
+## 개발
+
+Next.js App Router와 TypeScript로 화면을 구성합니다. Three.js는 3D 모델과 지형을, Astryx와 Tailwind CSS v4는 계기판과 반응형 배치를 담당합니다. 데이터 조회와 변환에는 FxTS를 사용합니다.
+
+| 경로 | 역할 |
+| --- | --- |
+| `src/app` | 항해 지도와 조종석 라우트, 공통 레이아웃 |
+| `src/widgets/space-expedition` | 항해 지도, 조작 HUD, 비행 상태 전환, 3D 장면 |
+| `src/features/survey-log` | 현장 기록 검증·저장·조회 |
+| `src/entities/planet` | 천체 목록과 행성 정보 조회 |
+| `src/shared/theme` | 공통 Astryx 테마와 생성물 |
+
+테마 변경 후 `npm run theme:build`를 실행합니다. `npm run lint`, `npm run typecheck`, `npm run build`로 프로젝트를 검증하고 `npm start`로 프로덕션 빌드를 실행합니다.
 
 - [FSD-Lite 폴더와 파일 구조](docs/convention/fsd.md)
 - [컴포넌트 배치와 공통화 기준](docs/convention/components.md)
 - [Astryx 컴포넌트와 공통 테마](docs/convention/design-system.md)
 - [TypeScript, FxTS와 조건문 규칙](docs/convention/code-style.md)
-- [Git 커밋 전 절차와 메시지 작성 규칙](docs/convention/git-commit.md)
-
-## 현재 코드 구조
-
-| 경로 | 역할 |
-| --- | --- |
-| `src/app` | 홈과 404 라우트, 레이아웃과 전역 스타일 |
-| `src/widgets/world-explorer` | 사이드바, 카메라 전환, Three.js 장면과 2D 대체 화면 |
-| `src/features/account-form` | 로그인·가입 입력, 순수 검증 함수, 아이디 기억 |
-| `src/features/explore-country` | 국가 선택 및 도시 좌표 표시 |
-| `src/entities/country` | 국가 타입, 정적 목록, 코드 조회 |
-| `src/shared/ui/option-select` | 두 기능에서 사용하는 단일 선택 입력과 초기화 처리 |
-| `src/shared/theme` | Astryx 테마 원본과 앱 공통 테마 컴포넌트 |
-| `public/images` | 원본 로고와 폼 이미지, 해상도를 조정한 우주·천체 텍스처 |
-
-테마를 변경할 때는 `src/shared/theme/worldwide.ts`를 수정하고 `npm run theme:build`를 실행해 `built/`의 생성물도 함께 반영합니다.
-
-## 검증 및 프로덕션 실행
-
-```sh
-npm run lint
-npm run typecheck
-npm run build
-npm start
-```
-
-원본 기준 커밋은 [WorldChatProjectReact 4a9f7b5](https://github.com/bonugg/WorldChatProjectReact/tree/4a9f7b539573a9391f3ae9983660f9f20d660ce2/srcapp)입니다.
+- [Git 커밋 규칙](docs/convention/git-commit.md)
