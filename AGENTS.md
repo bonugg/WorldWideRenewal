@@ -1,3 +1,12 @@
+## 프로젝트 개발 규칙
+
+작업 전에 변경 범위에 해당하는 문서를 읽고 적용한다. 기존 기능을 리팩토링할 때는 로컬 실행과 현재 사용자 동작을 보존한다.
+
+- [FSD-Lite 폴더와 파일 구조](docs/convention/fsd.md)
+- [컴포넌트 배치와 공통화 기준](docs/convention/components.md)
+- [Astryx 컴포넌트와 공통 테마](docs/convention/design-system.md)
+- [TypeScript, FxTS와 조건문 규칙](docs/convention/code-style.md)
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

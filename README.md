@@ -24,7 +24,16 @@ npm run dev
 
 친구·프로필 관리, 실시간 채팅·번역·파일 전송, 음성·영상 통화 등 백엔드가 필요한 기능은 포함하지 않습니다.
 
-## 코드 구조
+## 개발 규칙
+
+아래 문서는 이후 구현과 리팩토링의 기준이다. FxTS와 Astryx는 각각 첫 로직·UI 적용 단계에서 도입한다.
+
+- [FSD-Lite 폴더와 파일 구조](docs/convention/fsd.md)
+- [컴포넌트 배치와 공통화 기준](docs/convention/components.md)
+- [Astryx 컴포넌트와 공통 테마](docs/convention/design-system.md)
+- [TypeScript, FxTS와 조건문 규칙](docs/convention/code-style.md)
+
+## 현재 코드 구조
 
 | 경로 | 역할 |
 | --- | --- |
